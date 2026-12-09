@@ -6,6 +6,7 @@
     <!-- Juego basado en la pelicula Manuelita (1999) de Manuel Garcia Ferré -->
     <title>Pehuajó</title>
     <link rel="stylesheet" href="./css/styles.css" />
+    <script src="./js/divisor.js" defer></script>
   </head>
   <body>
     <!-- Contenedor principal de la página -->
@@ -31,7 +32,7 @@
             <button class="action">Nueva partida</button>
             <button class="action">Guardar partida</button>
             <button class="action">Cargar partida</button>
-            <a class="action" href="#">Gestor de contenidos</a>
+	    <a class="action" href="#ajustes">Ajustes</a>	
           </div>
         </details>
       </div>
@@ -197,5 +198,82 @@
         </div>
       </div>
     </div>
+<!-- =============================================================
+     PEHUAJÓ - Ventana de ajustes: fragmento para pegar en index.html
+
+     1) En el menú de partida, cambia el enlace del gestor:
+
+            <a class="action" href="#">Gestor de contenidos</a>
+
+        por este:
+
+            <a class="action" href="#ajustes">Ajustes</a>
+
+     2) Pega la sección de abajo justo antes de </body>.
+     ============================================================= -->
+
+    <!-- ===== VENTANA DE AJUSTES =====
+         Se abre con el enlace "Ajustes" del menú (href="#ajustes"): el CSS la
+         muestra cuando es el destino de la URL (:target). Se cierra con un
+         enlace a "#". Volumen y velocidad del texto funcionarán con JavaScript
+         (DWEC); animaciones y tamaño de letra ya funcionan con CSS (:has). -->
+    <section class="ventana-ajustes" id="ajustes" aria-labelledby="titulo-ajustes">
+      <!-- Fondo oscuro: al hacer clic fuera del panel, se cierra -->
+      <a class="fondo-ajustes" href="#" aria-label="Cerrar ajustes"></a>
+
+      <div class="panel-ajustes">
+        <div class="contenido-ajustes">
+          <h2 id="titulo-ajustes">Ajustes</h2>
+
+          <form class="formulario-ajustes" action="#">
+            <!-- Sonido -->
+            <label class="ajuste" for="ajuste-musica">Música</label>
+            <input type="range" id="ajuste-musica" name="musica" min="0" max="100" value="70" />
+
+            <label class="ajuste" for="ajuste-efectos">Efectos</label>
+            <input type="range" id="ajuste-efectos" name="efectos" min="0" max="100" value="80" />
+
+            <label class="ajuste" for="ajuste-silencio">Silenciar todo</label>
+            <input type="checkbox" class="interruptor" id="ajuste-silencio" name="silencio" />
+
+            <!-- Animaciones (el globo y el cartel) -->
+            <label class="ajuste" for="ajuste-animaciones">Animaciones</label>
+            <input type="checkbox" class="interruptor" id="ajuste-animaciones" name="animaciones" checked />
+
+            <!-- Velocidad del texto del chat -->
+            <fieldset class="grupo-opciones">
+              <legend class="ajuste">Velocidad del texto</legend>
+              <div class="opciones">
+                <input type="radio" id="texto-lento" name="velocidad" value="lenta" />
+                <label for="texto-lento">Lenta</label>
+                <input type="radio" id="texto-normal" name="velocidad" value="normal" checked />
+                <label for="texto-normal">Normal</label>
+                <input type="radio" id="texto-rapido" name="velocidad" value="rapida" />
+                <label for="texto-rapido">Rápida</label>
+              </div>
+            </fieldset>
+
+            <!-- Tamaño de la letra del chat -->
+            <fieldset class="grupo-opciones">
+              <legend class="ajuste">Tamaño de letra</legend>
+              <div class="opciones">
+                <input type="radio" id="letra-pequena" name="letra" value="pequena" />
+                <label for="letra-pequena">Pequeña</label>
+                <input type="radio" id="letra-normal" name="letra" value="normal" checked />
+                <label for="letra-normal">Normal</label>
+                <input type="radio" id="letra-grande" name="letra" value="grande" />
+                <label for="letra-grande">Grande</label>
+              </div>
+            </fieldset>
+
+            <!-- Botones: restablecer (HTML puro, vuelve a los valores iniciales) y cerrar -->
+            <div class="botones-ajustes">
+              <button type="reset" class="action">Restablecer</button>
+              <a class="action boton-cerrar" href="#">Cerrar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
   </body>
 </html>
