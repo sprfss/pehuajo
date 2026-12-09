@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&height=260&color=0:2b9cf0,55:3fb4ff,100:ffd23a&text=Pehuaj%C3%B3&fontColor=ffd23a&fontSize=90&fontAlignY=38&desc=%F0%9F%90%A2%20Una%20tortuga%20en%20globo%20%F0%9F%8E%88&descSize=24&descAlignY=60&stroke=1a1640&strokeWidth=3&animation=fadeIn" alt="Pehuajó: una tortuga en globo" width="100%">
+<img src="https://capsule-render.vercel.app/api?type=waving&height=260&color=0:2b9cf0,55:3fb4ff,100:ffd23a&text=Pehuaj%C3%B3&fontColor=ffd23a&fontSize=90&fontAlignY=38&desc=%F0%9F%90%A2%20Una%20tortuga%20en%20globo%20%F0%9F%8E%88&descSize=24&descAlignY=60&stroke=1a1640&strokeWidth=3&animation=fadeIn" alt="Pehuajó: Vive la histora de Manuelita" width="100%">
 
 ### Un juego de rol conversacional para navegador
 
-*Escribe comandos, recorre seis lugares entre Pehuajó y París<br>y ayuda a **Manuelita** a volver a casa.*
+*Escribe comandos, recorre 6 lugares entre Pehuajó y París<br>y ayuda a **Manuelita** a volver a casa.*
 
 <br>
 
@@ -33,13 +33,13 @@
 
 ## 🌟 Sobre el proyecto
 
-**Pehuajó** es un juego de rol conversacional del ciclo de **Desarrollo de Aplicaciones Web**. El jugador escribe comandos o pulsa botones, y el juego responde en un chat. Cada sala tiene su imagen de fondo, sus monstruos y su descripción.
+**Pehuajó** es un juego de rol conversacional del ciclo de **Desarrollo de Aplicaciones Web**. El jugador escribe comandos o pulsa botones, y el juego responde en un chat. Cada sala tiene su imagen de fondo, sus monstruos/enemigos y su descripción.
 
 El proyecto crece a lo largo del curso en dos módulos:
 
 | | Módulo | Qué aporta |
 | :-: | ------ | ---------- |
-| 🎨 | **DIW** · Diseño de Interfaces Web | La interfaz en HTML y CSS y la guía ilustrada del juego. |
+| 🎨 | **DIW** · Diseño de Interfaces Web | La interfaz en HTML y CSS, la guía ilustrada del juego y las imágenes generadas con IA. |
 | ⚙️ | **DWEC** · Desarrollo Web en Entorno Cliente | La lógica del juego en JavaScript. |
 
 > [!NOTE]
