@@ -1,5 +1,5 @@
 /* Importación de fuentes de Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Silkscreen&family=Pixelify+Sans:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400..700&display=swap');
 
 /* Colores del juego y medidas que se repiten */
 :root {
@@ -633,12 +633,17 @@ h2 {
     border: 4px solid var(--tinta);
 }
 
+/* Títulos de las cajas: centrados, en negrita y más grandes.
+   El tamaño depende del ancho de la ventana (vw) porque la caja también;
+   si no cabe en una línea, se parte en dos líneas equilibradas */
 .titulo-caja {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-family: 'Silkscreen', monospace;
-    font-weight: normal;
-    font-size: 13px;   /* Pequeño para que títulos largos quepan en la caja */
-    line-height: 1.3;
+    font-weight: 700;
+    font-size: clamp(12px, 0.82vw, 16px);
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
     color: var(--lila);
 }
 
@@ -701,13 +706,8 @@ h2 {
     --boton: var(--verde);
 }
 
-.botones-movimiento .boton-sur {     /* Sur: rojo, con texto y flecha blancos */
-    --boton: var(--rojo);
-    color: white;
-}
-
-.botones-movimiento .action.boton-sur::before {   /* Más específico que la flecha general */
-    background-color: white;
+.botones-movimiento .boton-sur {     /* Sur: rojo aclarado (coral) para que el texto tinta se lea bien */
+    --boton: color-mix(in srgb, var(--rojo) 72%, white);
 }
 
 /* Flecha de píxeles: un triángulo en escalones recortado con clip-path.
@@ -807,9 +807,8 @@ h2 {
     --boton: var(--madera);
 }
 
-.botones-acciones .action:nth-child(4) {   /* Contrato */
-    --boton: var(--lila);
-    color: white;
+.botones-acciones .action:nth-child(4) {   /* Contrato: lila aclarado para que el texto tinta se lea bien */
+    --boton: color-mix(in srgb, var(--lila) 70%, white);
 }
 
 .botones-acciones .action:nth-child(5) {   /* Ayuda */
