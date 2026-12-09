@@ -1,0 +1,478 @@
+/* Importación de fuentes de Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen&family=Pixelify+Sans:wght@400..700&display=swap');
+
+/* Colores del juego */
+:root {
+    --tinta: #1a1640;
+    --noche: #262264;
+    --crema: #fff6df;
+    --cielo: #3fb4ff;
+    --cielo-claro: #bfe6ff;
+    --verde: #4fc23f;
+    --rojo: #ef3b4a;
+    --amarillo: #ffd23a;
+    --naranja: #ff8c1a;
+    --rosa: #ff6fb0;
+    --lila: #7a5cff;
+    --madera: #e3a464;
+    --madera-oscura: #6b3a1a;
+}
+
+/* Estilos generales del body */
+body {
+    background-color: var(--noche);
+    color: var(--tinta);
+    font-family: 'Pixelify Sans', sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+}
+
+h1,
+h2 {
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+}
+
+/* Layout principal con Grid */
+.contenedor-principal {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto auto 1fr;   /* La última fila se estira si la columna derecha es más alta */
+    gap: 20px;
+    width: 90%;
+    max-width: 1200px;
+}
+
+/* Definición de áreas del Grid */
+.cabecera {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+}
+
+.columna-izquierda-arriba {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.columna-izquierda-abajo {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.columna-derecha {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+}
+
+/* Cabecera */
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo h1 {
+    font-size: 40px;
+    color: var(--amarillo);
+    text-shadow: 4px 4px 0 var(--rojo);
+    margin: 0;
+}
+
+.logo p {
+    color: var(--cielo-claro);
+    margin: 0;
+}
+
+/* Barra del viaje */
+.ruta-viaje {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background-color: var(--crema);
+    border: 4px solid var(--tinta);
+}
+
+.ruta-barra {
+    width: 200px;
+    height: 14px;
+    background-color: #ddd3bd;
+    border: 3px solid var(--tinta);
+}
+
+.ruta-avance {
+    width: 30%;
+    height: 100%;
+    background-color: var(--naranja);
+}
+
+/* Menú de partida */
+.menu-partida {
+    position: relative;   /* Para colocar las opciones justo debajo */
+}
+
+.menu-partida summary {
+    padding: 8px 14px;
+    background-color: var(--crema);
+    border: 3px solid var(--tinta);
+    font-family: 'Silkscreen', monospace;
+    cursor: pointer;
+}
+
+/* Opciones del menú: flotan encima del juego al abrirlo */
+.opciones-partida {
+    position: absolute;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 230px;
+    padding: 10px;
+    background-color: var(--crema);
+    border: 3px solid var(--tinta);
+}
+
+/* El enlace del gestor se ve igual que los botones */
+.opciones-partida a {
+    text-decoration: none;
+}
+
+/* Clase para ocultar elementos (por ejemplo, el jefe final) */
+.oculto {
+    display: none;
+}
+
+/* Escena del juego */
+.escena-juego {
+    position: relative;   /* Para colocar los personajes encima del fondo */
+    height: 400px;
+    background-color: var(--cielo);
+    border: 4px solid var(--tinta);
+    overflow: hidden;
+}
+
+.fondo-sala {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Personajes y enemigos en la escena */
+.personaje-en-escena,
+.enemigo-en-escena {
+    position: absolute;
+    bottom: 10%;
+    width: auto;
+}
+
+.personaje-en-escena {
+    height: 65%;
+}
+
+.enemigo-en-escena {
+    height: 30%;
+}
+
+/* Posicionamiento específico */
+#manuelita-img {
+    left: 6%;
+}
+
+#nubarron1-img {
+    right: 30%;
+    bottom: 25%;
+}
+
+#nubarron2-img {
+    right: 8%;
+    bottom: 35%;
+}
+
+#agente-img {
+    right: 8%;
+    bottom: 0%;
+    height: 85%;
+}
+
+/* Cartel de madera con el nombre de la sala */
+.nombre-sala {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    margin: 0;
+    padding: 10px 20px;
+    font-size: 22px;
+    color: var(--madera-oscura);
+    background-color: var(--madera);
+    border: 4px solid var(--madera-oscura);
+}
+
+/* Columna de abajo: el cuadro de texto ocupa todo el alto que sobra */
+.columna-izquierda-abajo {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Cuadro de texto del juego */
+.texto-juego {
+    flex: 1;              /* Crece para rellenar la columna */
+    min-height: 180px;    /* Nunca más bajo que esto */
+    height: 180px;        /* Alto de partida: flex lo estira desde aquí */
+    padding: 10px;
+    background-color: var(--crema);
+    border: 4px solid var(--tinta);
+    overflow-y: scroll;
+}
+
+.texto-juego h3 {
+    margin: 10px 0 4px;
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+    color: var(--lila);
+}
+
+.texto-juego p {
+    margin: 0;
+    font-size: 17px;
+}
+
+/* Barra de scroll (Chrome y Safari) */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #e8dcc0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--lila);
+}
+
+/* Contenedor de botones */
+.botones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+/* Botones de acción */
+.action {
+    padding: 6px 10px;
+    background-color: var(--crema);
+    color: var(--tinta);
+    border: 3px solid var(--tinta);
+    font-family: 'Silkscreen', monospace;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.action:hover {
+    background-color: var(--amarillo);
+}
+
+/* Cajas de botones (columna derecha, debajo del mapa) */
+.caja-botones {
+    padding: 16px;
+    background-color: var(--crema);
+    border: 4px solid var(--tinta);
+}
+
+.titulo-caja {
+    margin: 0 0 12px;
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+    color: var(--lila);
+}
+
+/* Dentro de las cajas, los botones no necesitan margen de arriba */
+.caja-botones .botones {
+    margin-top: 0;
+}
+
+/* Botones de movimiento colocados en forma de brújula (cruz) */
+.botones-movimiento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-areas:
+        ".     norte ."
+        "oeste .     este"
+        ".     sur   .";
+    gap: 8px;
+}
+
+.boton-norte { grid-area: norte; }
+.boton-sur   { grid-area: sur; }
+.boton-oeste { grid-area: oeste; }
+.boton-este  { grid-area: este; }
+
+/* Botones de acciones: rejilla de 3 columnas iguales */
+.botones-acciones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+/* Campo de comandos */
+.entrada-comando {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.entrada-comando input {
+    flex: 1;   /* Ocupa todo el espacio libre */
+    padding: 8px 12px;
+    border: 3px solid var(--tinta);
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: 16px;
+}
+
+.boton-enviar {
+    background-color: var(--rojo);
+    color: white;
+}
+
+/* Columna derecha */
+.columna-derecha {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Ficha del personaje */
+.panel-personaje {
+    padding: 16px;
+    background-color: var(--crema);
+    border: 4px solid var(--tinta);
+}
+
+.cabecera-personaje {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cabecera-personaje h2,
+.cabecera-personaje p {
+    margin: 0;
+}
+
+.retrato {
+    width: 64px;
+    height: 64px;
+    background-color: var(--cielo-claro);
+    border: 3px solid var(--tinta);
+}
+
+/* Barra de vida */
+.vida {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0;
+    font-family: 'Silkscreen', monospace;
+    font-size: 14px;
+}
+
+.barra-vida {
+    flex: 1;
+    height: 18px;
+    background-color: #3a3470;
+    border: 3px solid var(--tinta);
+}
+
+.barra-vida-relleno {
+    width: 78%;
+    height: 100%;
+    background-color: var(--rojo);
+}
+
+/* Estadísticas */
+.stats {
+    padding: 10px;
+    background-color: var(--tinta);
+    color: white;
+}
+
+.stats p {
+    margin: 4px 0;
+}
+
+/* Mapa del viaje */
+.mapa-viaje {
+    padding: 16px;
+    background-color: #fbe3b4;
+    border: 4px solid var(--tinta);
+}
+
+/* Texto en el que se hace clic para abrir o cerrar el mapa */
+.mapa-viaje summary {
+    font-family: 'Silkscreen', monospace;
+    font-size: 24px;
+    color: var(--madera-oscura);
+    cursor: pointer;
+}
+
+.mapa-viaje summary small {
+    display: block;
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: 15px;
+}
+
+/* Separación entre el título y el tablero cuando el mapa está abierto */
+.mapa-viaje[open] summary {
+    margin-bottom: 12px;
+}
+
+/* Tablero de 3 columnas y 2 filas */
+.tablero {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.sala {
+    padding: 10px 4px;
+    background-color: var(--verde);
+    border: 3px solid var(--tinta);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Estados de las salas */
+.actual        { background-color: var(--amarillo); }
+.tienda        { background-color: var(--rosa); }
+.sin-descubrir { background-color: white; color: #8a85a8; }
+
+/* Móvil y tablet: todo en una columna */
+@media (max-width: 900px) {
+    .contenedor-principal {
+        grid-template-columns: 1fr;
+    }
+
+    .cabecera,
+    .columna-izquierda-arriba,
+    .columna-izquierda-abajo,
+    .columna-derecha {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .botones {
+        flex-wrap: wrap;
+    }
+
+    /* La cabecera baja de línea si no cabe y la barra del viaje se acorta */
+    .cabecera {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ruta-barra {
+        width: 120px;
+    }
+}

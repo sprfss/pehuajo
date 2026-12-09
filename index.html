@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Juego basado en la pelicula Manuelita (1999) de Manuel Garcia Ferré -->
+    <title>Pehuajó</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <!-- Contenedor principal de la página -->
+    <div class="contenedor-principal">
+      <!-- Cabecera: título del juego y barra del viaje -->
+      <div class="cabecera">
+        <div class="logo">
+          <h1>Pehuajó</h1>
+          <p>Una tortuga en globo</p>
+        </div>
+
+        <!-- Barra del viaje: de Pehuajó (casa) a París (bandera) -->
+        <div class="ruta-viaje">
+          <div class="ruta-barra">
+            <div class="ruta-avance"></div>
+          </div>
+        </div>
+
+        <!-- Menú de partida: cerrado al principio, se abre al hacer clic -->
+        <details class="menu-partida">
+          <summary>Partida</summary>
+          <div class="opciones-partida">
+            <button class="action">Nueva partida</button>
+            <button class="action">Guardar partida</button>
+            <button class="action">Cargar partida</button>
+            <a class="action" href="#">Gestor de contenidos</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- Columna izquierda superior: escena del juego -->
+      <div class="columna-izquierda-arriba">
+        <div class="escena-juego">
+          <!-- Fondo de la sala -->
+          <img
+            src="#"
+            class="fondo-sala"
+            alt="Cielo de tormenta sobre el mar"
+          />
+
+          <!-- Protagonista: Manuelita en su globo -->
+          <img
+            src="#"
+            class="personaje-en-escena"
+            id="manuelita-img"
+            alt="Manuelita en su globo"
+          />
+
+          <!-- Enemigos: dos nubarrones gruñones -->
+          <img
+            src="#"
+            class="enemigo-en-escena"
+            id="nubarron1-img"
+            alt="Nubarrón gruñón"
+          />
+          <img
+            src="#"
+            class="enemigo-en-escena"
+            id="nubarron2-img"
+            alt="Nubarrón gruñón"
+          />
+
+          <!-- Jefe final: oculto con la clase "oculto" hasta la Gran Pasarela -->
+          <img
+            src="#"
+            class="enemigo-en-escena oculto"
+            id="agente-img"
+            alt="El agente embaucador"
+          />
+
+          <!-- Cartel con el nombre de la sala -->
+          <h2 class="nombre-sala">Cielo de Tormenta</h2>
+        </div>
+      </div>
+
+      <!-- Columna izquierda inferior: textos y botones -->
+      <div class="columna-izquierda-abajo">
+        <div class="texto-juego">
+          <h3>Descripción del lugar</h3>
+          <p>
+            Plaza de Pehuajó. Huele a pan recién hecho y los vecinos charlan
+            junto al almacén. En medio de la plaza hay un globo atado a una
+            farola.
+          </p>
+
+          <h3>Viaje</h3>
+          <p>
+            Cielo de Tormenta. Te subiste a la cesta solo para mirar y la cuerda
+            se soltó. El viento empuja el globo hacia el mar.
+          </p>
+
+          <h3>Encuentro</h3>
+          <p>¡Dos nubarrones gruñones te lanzan granizo!</p>
+
+          <h3>Acción</h3>
+          <p>
+            Manuelita golpea con el paraguas: el primer nubarrón pierde 12 de
+            vida.
+          </p>
+
+          <h3>Aviso</h3>
+          <p>
+            Hacia el norte solo hay más nubes negras. ¡Por ahí no se puede ir!
+          </p>
+
+          <h3>Mensaje</h3>
+          <p>Te comes un alfajor y recuperas 20 de vida.</p>
+        </div>
+
+        <!-- Campo para escribir comandos y botón de enviar -->
+        <form class="entrada-comando" action="#">
+          <input
+            type="text"
+            placeholder="¿Qué hace Manuelita?"
+            aria-label="Escribe un comando"
+          />
+          <button type="submit" class="action boton-enviar">Enviar</button>
+        </form>
+      </div>
+
+      <!-- Columna derecha: ficha del personaje y mapa -->
+      <div class="columna-derecha">
+        <!-- Ficha del personaje -->
+        <div class="panel-personaje">
+          <div class="cabecera-personaje">
+            <img src="#" class="retrato" alt="Retrato de Manuelita" />
+            <div>
+              <h2>Manuelita</h2>
+              <p>Tortuga de Pehuajó</p>
+            </div>
+          </div>
+
+          <!-- Barra de vida -->
+          <div class="vida">
+            <div class="barra-vida">
+              <div class="barra-vida-relleno"></div>
+            </div>
+          </div>
+
+          <!-- Estadísticas del personaje -->
+          <div class="stats">
+            <p><strong>Vida:</strong> 78/100</p>
+            <p><strong>Fuerza:</strong> 10 (+8 Paraguas de viaje)</p>
+            <p><strong>Defensa:</strong> 5 (+9 Bufanda de lana)</p>
+            <p><strong>Monedas:</strong> 21</p>
+            <p><strong>Alfajores:</strong> 5/5</p>
+          </div>
+        </div>
+
+        <!-- Mapa del viaje: cerrado al principio, se abre al hacer clic.
+             <details> y <summary> son HTML, no necesitan JavaScript -->
+        <details class="mapa-viaje">
+          <summary>Mapa <small>Pulsa para verlo</small></summary>
+
+          <!-- Tablero: 6 salas en 3 columnas y 2 filas -->
+          <div class="tablero">
+            <!-- Fila de arriba -->
+            <div class="sala sin-descubrir">???</div>
+            <div class="sala sin-descubrir">???</div>
+            <div class="sala sin-descubrir">???</div>
+            <!-- Fila de abajo -->
+            <div class="sala tienda">Plaza de Pehuajó</div>
+            <div class="sala actual">Cielo de Tormenta</div>
+            <div class="sala">Barco Pirata</div>
+          </div>
+        </details>
+
+        <!-- Caja de movimiento: los botones forman una brújula -->
+        <div class="caja-botones">
+          <h3 class="titulo-caja">Moverse</h3>
+          <div class="botones botones-movimiento">
+            <button class="action boton-norte">Norte</button>
+            <button class="action boton-oeste">Oeste</button>
+            <button class="action boton-este">Este</button>
+            <button class="action boton-sur">Sur</button>
+          </div>
+        </div>
+
+        <!-- Caja de acciones (el alfajor hace de poción) -->
+        <div class="caja-botones">
+          <h3 class="titulo-caja">Acciones</h3>
+          <div class="botones botones-acciones">
+            <button class="action">Buscar</button>
+            <button class="action">Comprar</button>
+            <button class="action">Alfajor</button>
+            <button class="action">Contrato</button>
+            <button class="action">Ayuda</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
