@@ -1,7 +1,7 @@
 /* Importación de fuentes de Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Silkscreen&family=Pixelify+Sans:wght@400..700&display=swap');
 
-/* Colores del juego */
+/* Colores del juego y medidas que se repiten */
 :root {
     --tinta: #1a1640;
     --noche: #262264;
@@ -16,16 +16,40 @@
     --lila: #7a5cff;
     --madera: #e3a464;
     --madera-oscura: #6b3a1a;
+
+    /* Medidas del diseño.
+       clamp(mínimo, ideal, máximo): el valor ideal depende del tamaño de la
+       ventana (vw = 1 % del ancho, vh = 1 % del alto) y nunca sale de los límites */
+    --separacion: 12px;                          /* Hueco entre las zonas del juego */
+    --alto-chat: clamp(150px, 26vh, 300px);      /* Alto fijo del chat: 26 % del alto de la ventana, entre 150 y 300 px */
+    --ancho-derecha: clamp(380px, 28vw, 540px);  /* Columna derecha: más ancha en pantallas grandes */
 }
 
-/* Estilos generales del body */
+/* El padding y el borde cuentan dentro del ancho y el alto de cada caja.
+   Así las medidas encajan exactamente en la pantalla */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* La página ocupa justo el alto de la ventana y no se desliza */
+html,
 body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 10px;
+    height: 100vh;    /* Navegadores antiguos */
+    height: 100dvh;   /* Alto real de la ventana (tiene en cuenta las barras del navegador) */
+    overflow: hidden; /* Sin scroll en la página: todo cabe en la pantalla */
     background-color: var(--noche);
     color: var(--tinta);
     font-family: 'Pixelify Sans', sans-serif;
     display: flex;
     justify-content: center;
-    padding: 10px;
 }
 
 h1,
@@ -34,14 +58,17 @@ h2 {
     font-weight: normal;
 }
 
-/* Layout principal con Grid */
+/* Layout principal con Grid: ocupa toda la ventana */
 .contenedor-principal {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: auto auto 1fr;   /* La última fila se estira si la columna derecha es más alta */
-    gap: 20px;
-    width: 90%;
-    max-width: 1200px;
+    /* Izquierda flexible y derecha con el ancho de la variable */
+    grid-template-columns: minmax(0, 1fr) var(--ancho-derecha);
+    /* Cabecera, escena (se estira) y mensajes (alto fijo) */
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--separacion);
+    width: 100%;
+    max-width: 1920px;   /* Solo limita en pantallas enormes */
+    height: 100%;
 }
 
 /* Definición de áreas del Grid */
@@ -53,6 +80,7 @@ h2 {
 .columna-izquierda-arriba {
     grid-column: 1;
     grid-row: 2;
+    min-height: 0;   /* Permite que la escena se encoja si falta alto */
 }
 
 .columna-izquierda-abajo {
@@ -63,6 +91,7 @@ h2 {
 .columna-derecha {
     grid-column: 2;
     grid-row: 2 / span 2;
+    min-height: 0;
 }
 
 /* Cabecera */
@@ -70,12 +99,13 @@ h2 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--separacion);
 }
 
 .logo h1 {
-    font-size: 40px;
+    font-size: 32px;
     color: var(--amarillo);
-    text-shadow: 4px 4px 0 var(--rojo);
+    text-shadow: 3px 3px 0 var(--rojo);
     margin: 0;
 }
 
@@ -84,18 +114,18 @@ h2 {
     margin: 0;
 }
 
-/* Barra del viaje */
+/* Barra del viaje: más larga en pantallas anchas */
 .ruta-viaje {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 14px;
+    padding: 6px 12px;
     background-color: var(--crema);
     border: 4px solid var(--tinta);
 }
 
 .ruta-barra {
-    width: 200px;
+    width: clamp(200px, 22vw, 420px);
     height: 14px;
     background-color: #ddd3bd;
     border: 3px solid var(--tinta);
@@ -113,7 +143,7 @@ h2 {
 }
 
 .menu-partida summary {
-    padding: 8px 14px;
+    padding: 6px 12px;
     background-color: var(--crema);
     border: 3px solid var(--tinta);
     font-family: 'Silkscreen', monospace;
@@ -128,14 +158,20 @@ h2 {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: 230px;
+    width: max-content;   /* Tan ancho como la opción más larga */
     padding: 10px;
     background-color: var(--crema);
     border: 3px solid var(--tinta);
 }
 
-/* El enlace del gestor se ve igual que los botones */
+/* Cada opción en una sola línea */
+.opciones-partida .action {
+    white-space: nowrap;
+}
+
+/* El enlace del gestor se ve igual que los botones (centrado y sin subrayado) */
 .opciones-partida a {
+    text-align: center;
     text-decoration: none;
 }
 
@@ -144,16 +180,17 @@ h2 {
     display: none;
 }
 
-/* Escena del juego */
+/* Escena del juego: ocupa todo el alto que deja libre el chat */
 .escena-juego {
     position: relative;   /* Para colocar los personajes encima del fondo */
-    height: 400px;
+    height: 100%;
     background-color: var(--cielo);
     border: 4px solid var(--tinta);
     overflow: hidden;
 }
 
 .fondo-sala {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -196,40 +233,107 @@ h2 {
     height: 85%;
 }
 
-/* Cartel de madera con el nombre de la sala */
+/* ===== CARTEL DE MADERA CON EL NOMBRE DE LA SALA =====
+   No es un botón, así que no lleva reborde. Se dibuja igual que los botones:
+   clip-path para las esquinas en escalón y capas de background para la madera */
 .nombre-sala {
+    --madera-clara: #f3c58f;   /* Brillo y letras grabadas */
+    --veta: #c98d52;           /* Vetas de la madera */
+    --madera-sombra: #b9773d;  /* Parte de abajo de la tabla */
+
     position: absolute;
-    top: 20px;
-    left: 20px;
+    top: 16px;
+    left: 16px;
     margin: 0;
-    padding: 10px 20px;
-    font-size: 22px;
+    padding: 12px 36px 14px;
+    font-size: 20px;
     color: var(--madera-oscura);
-    background-color: var(--madera);
-    border: 4px solid var(--madera-oscura);
+    text-shadow: 2px 2px 0 var(--madera-clara);   /* Letras grabadas en la madera */
+
+    /* Esquinas en escalón (3 escalones de 4 px), como los botones */
+    clip-path: polygon(
+        12px 0, calc(100% - 12px) 0,
+        calc(100% - 12px) 4px, calc(100% - 8px) 4px,
+        calc(100% - 8px) 8px, calc(100% - 4px) 8px,
+        calc(100% - 4px) 12px, 100% 12px,
+        100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px),
+        calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+        calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px),
+        calc(100% - 12px) 100%, 12px 100%,
+        12px calc(100% - 4px), 8px calc(100% - 4px),
+        8px calc(100% - 8px), 4px calc(100% - 8px),
+        4px calc(100% - 12px), 0 calc(100% - 12px),
+        0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
+    );
+
+    /* Capas, de la de arriba a la de abajo */
+    background:
+        /* Clavos: un cuadrado oscuro de 8 px con un píxel de brillo arriba a la izquierda */
+        linear-gradient(var(--madera-clara), var(--madera-clara)) left 14px top calc(50% - 2px) / 2px 2px no-repeat,
+        linear-gradient(var(--madera-clara), var(--madera-clara)) right 18px top calc(50% - 2px) / 2px 2px no-repeat,
+        linear-gradient(var(--madera-oscura), var(--madera-oscura)) left 12px center / 8px 8px no-repeat,
+        linear-gradient(var(--madera-oscura), var(--madera-oscura)) right 12px center / 8px 8px no-repeat,
+        /* Brillo: franja clara arriba */
+        linear-gradient(var(--madera-clara), var(--madera-clara)) center 6px / calc(100% - 28px) 3px no-repeat,
+        /* Sombra: franja oscura abajo, para que la tabla tenga grosor */
+        linear-gradient(var(--madera-sombra), var(--madera-sombra)) center bottom 4px / calc(100% - 24px) 4px no-repeat,
+        linear-gradient(var(--madera-sombra), var(--madera-sombra)) center bottom 8px / calc(100% - 8px) 4px no-repeat,
+        /* Vetas: líneas horizontales que se repiten cada 8 px */
+        repeating-linear-gradient(
+            transparent 0 6px,
+            var(--veta) 6px 8px
+        ) center 12px / calc(100% - 8px) calc(100% - 24px) no-repeat,
+        /* Tabla de madera con esquinas en escalón (3 rectángulos) */
+        linear-gradient(var(--madera), var(--madera)) center 4px  / calc(100% - 24px) calc(100% - 8px)  no-repeat,
+        linear-gradient(var(--madera), var(--madera)) center 8px  / calc(100% - 16px) calc(100% - 16px) no-repeat,
+        linear-gradient(var(--madera), var(--madera)) center 12px / calc(100% - 8px)  calc(100% - 24px) no-repeat,
+        /* Contorno: el color de fondo que queda en los bordes */
+        var(--madera-oscura);
+
+    /* Efecto: el cartel se balancea suavemente, como si colgara */
+    transform-origin: top center;
+    animation: balanceo 4s ease-in-out infinite;
 }
 
-/* Columna de abajo: el cuadro de texto ocupa todo el alto que sobra */
+@keyframes balanceo {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50%      { transform: rotate(1.5deg); }
+}
+
+/* Sin animación si el usuario lo prefiere (ajuste de accesibilidad del sistema) */
+@media (prefers-reduced-motion: reduce) {
+    .nombre-sala {
+        animation: none;
+    }
+}
+
+/* Columna de abajo: mensajes y campo de comandos */
 .columna-izquierda-abajo {
     display: flex;
     flex-direction: column;
+    gap: 10px;
 }
 
-/* Cuadro de texto del juego */
+/* Cuadro de mensajes del juego: medidas fijas y scroll propio */
 .texto-juego {
-    flex: 1;              /* Crece para rellenar la columna */
-    min-height: 180px;    /* Nunca más bajo que esto */
-    height: 180px;        /* Alto de partida: flex lo estira desde aquí */
-    padding: 10px;
+    width: 100%;                   /* Ancho de la columna izquierda */
+    height: var(--alto-chat);      /* Alto fijo: no crece con los mensajes */
+    flex-shrink: 0;                /* No se aplasta aunque falte espacio */
+    padding: 4px 12px 10px;
     background-color: var(--crema);
     border: 4px solid var(--tinta);
-    overflow-y: scroll;
+    overflow-y: auto;              /* Scroll para leer mensajes antiguos y nuevos */
+    overscroll-behavior: contain;  /* Al llegar al final, no arrastra la página */
+    scroll-behavior: smooth;       /* Desplazamiento suave */
+    scrollbar-width: thin;                         /* Barra fina (Firefox) */
+    scrollbar-color: var(--lila) #e8dcc0;          /* Colores de la barra (Firefox) */
 }
 
 .texto-juego h3 {
     margin: 10px 0 4px;
     font-family: 'Silkscreen', monospace;
     font-weight: normal;
+    font-size: 16px;
     color: var(--lila);
 }
 
@@ -259,93 +363,154 @@ h2 {
     margin-top: 16px;
 }
 
-/* Botones de acción */
+/* ===== BOTONES PIXEL ART =====
+   Cada botón son dos piezas apiladas, como en los botones pixel art clásicos:
+   la CARA (arriba) y el REBORDE (una base más oscura que asoma por debajo),
+   separadas por una línea del color del contorno. Se dibuja sin imágenes:
+   1. clip-path recorta el botón con esquinas en 3 escalones de 4 px.
+   2. El color de fondo (tinta) es el contorno que queda visible en el borde.
+   3. Encima se pintan capas con background (linear-gradient de un solo color).
+      Cada forma redondeada se hace con 3 rectángulos centrados (A, B y C):
+      - el reborde oscuro, a todo el alto;
+      - la línea de separación: la forma de la cara bajada 4 px, en tinta;
+      - la cara, más corta (deja ver la línea y el reborde);
+      - una franja de sombra en la parte baja de la cara;
+      - una franja de brillo arriba.
+   4. color-mix() calcula los tonos a partir del color del botón,
+      así que cada botón solo tiene que cambiar --boton */
 .action {
-    padding: 6px 10px;
-    background-color: var(--crema);
+    --boton: var(--crema);
+    --boton-reborde: color-mix(in srgb, var(--boton) 55%, var(--tinta));  /* Reborde de abajo */
+    --boton-sombra: color-mix(in srgb, var(--boton) 80%, var(--tinta));   /* Sombra de la cara */
+    --boton-brillo: color-mix(in srgb, var(--boton) 40%, white);          /* Brillo */
+    --contorno: var(--tinta);
+    --relieve: 12px;   /* Alto del reborde (incluida la línea de separación) */
+
+    /* Un color liso por capa */
+    --cara: linear-gradient(var(--boton), var(--boton));
+    --reborde: linear-gradient(var(--boton-reborde), var(--boton-reborde));
+    --linea: linear-gradient(var(--contorno), var(--contorno));
+    --sombra: linear-gradient(var(--boton-sombra), var(--boton-sombra));
+    --brillo: linear-gradient(var(--boton-brillo), var(--boton-brillo));
+
+    position: relative;
+    min-height: 44px;
+    padding: 8px 14px calc(8px + var(--relieve));
+    border: none;
     color: var(--tinta);
-    border: 3px solid var(--tinta);
     font-family: 'Silkscreen', monospace;
     font-size: 13px;
     cursor: pointer;
+
+    /* Forma con esquinas en escalón (3 escalones de 4 px) */
+    clip-path: polygon(
+        12px 0, calc(100% - 12px) 0,
+        calc(100% - 12px) 4px, calc(100% - 8px) 4px,
+        calc(100% - 8px) 8px, calc(100% - 4px) 8px,
+        calc(100% - 4px) 12px, 100% 12px,
+        100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px),
+        calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+        calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px),
+        calc(100% - 12px) 100%, 12px 100%,
+        12px calc(100% - 4px), 8px calc(100% - 4px),
+        8px calc(100% - 8px), 4px calc(100% - 8px),
+        4px calc(100% - 12px), 0 calc(100% - 12px),
+        0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
+    );
+
+    /* Capas, de la de arriba a la de abajo.
+       "center bottom X" coloca la capa a X píxeles del borde de abajo */
+    background:
+        /* Brillo: franja clara arriba, con un píxel extra a la izquierda */
+        var(--brillo) center 8px / calc(100% - 28px) 3px no-repeat,
+        var(--brillo) left 8px top 12px / 4px 4px no-repeat,
+        /* Sombra de la cara: franja en escalones al final de la cara */
+        var(--sombra) center bottom calc(4px + var(--relieve))  / calc(100% - 24px) 4px no-repeat,
+        var(--sombra) center bottom calc(8px + var(--relieve))  / calc(100% - 16px) 4px no-repeat,
+        var(--sombra) center bottom calc(12px + var(--relieve)) / calc(100% - 8px)  4px no-repeat,
+        /* Cara del botón (termina "relieve" píxeles antes del final) */
+        var(--cara) center 4px  / calc(100% - 24px) calc(100% - 8px - var(--relieve)) no-repeat,
+        var(--cara) center 8px  / calc(100% - 16px) calc(100% - 16px - var(--relieve)) no-repeat,
+        var(--cara) center 12px / calc(100% - 8px)  calc(100% - 24px - var(--relieve)) no-repeat,
+        /* Línea de separación: la misma forma de la cara, 4 px más abajo, en tinta */
+        var(--linea) center 8px  / calc(100% - 24px) calc(100% - 8px - var(--relieve)) no-repeat,
+        var(--linea) center 12px / calc(100% - 16px) calc(100% - 16px - var(--relieve)) no-repeat,
+        var(--linea) center 16px / calc(100% - 8px)  calc(100% - 24px - var(--relieve)) no-repeat,
+        /* Reborde oscuro con la forma completa del botón */
+        var(--reborde) center 4px  / calc(100% - 24px) calc(100% - 8px) no-repeat,
+        var(--reborde) center 8px  / calc(100% - 16px) calc(100% - 16px) no-repeat,
+        var(--reborde) center 12px / calc(100% - 8px)  calc(100% - 24px) no-repeat,
+        /* Contorno: el color de fondo que queda en los bordes */
+        var(--contorno);
+    transition: filter 0.1s;
 }
 
+/* Sombra proyectada debajo de los botones, como si flotaran.
+   Va en los contenedores porque clip-path recortaría la sombra del propio botón */
+.botones,
+.entrada-comando,
+.opciones-partida {
+    filter: drop-shadow(0 4px 0 rgba(26, 22, 64, 0.3));
+}
+
+/* Al pasar el ratón, el botón se ilumina */
 .action:hover {
-    background-color: var(--amarillo);
+    filter: brightness(1.1);
 }
 
-/* Cajas de botones (columna derecha, debajo del mapa) */
-.caja-botones {
-    padding: 16px;
-    background-color: var(--crema);
-    border: 4px solid var(--tinta);
+/* Al pulsarlo, se hunde: la cara baja sobre el reborde, que casi desaparece */
+.action:active {
+    --relieve: 6px;
+    transform: translateY(6px);
 }
 
-.titulo-caja {
-    margin: 0 0 12px;
-    font-family: 'Silkscreen', monospace;
-    font-weight: normal;
-    color: var(--lila);
-}
-
-/* Dentro de las cajas, los botones no necesitan margen de arriba */
-.caja-botones .botones {
-    margin-top: 0;
-}
-
-/* Botones de movimiento colocados en forma de brújula (cruz) */
-.botones-movimiento {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-areas:
-        ".     norte ."
-        "oeste .     este"
-        ".     sur   .";
-    gap: 8px;
-}
-
-.boton-norte { grid-area: norte; }
-.boton-sur   { grid-area: sur; }
-.boton-oeste { grid-area: oeste; }
-.boton-este  { grid-area: este; }
-
-/* Botones de acciones: rejilla de 3 columnas iguales */
-.botones-acciones {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+/* Al usar el teclado, el contorno se vuelve amarillo en el botón seleccionado
+   (outline no sirve: clip-path lo recortaría) */
+.action:focus-visible {
+    --contorno: var(--amarillo);
+    outline: none;
 }
 
 /* Campo de comandos */
 .entrada-comando {
     display: flex;
     gap: 10px;
-    margin-top: 16px;
 }
 
 .entrada-comando input {
     flex: 1;   /* Ocupa todo el espacio libre */
+    min-width: 0;
     padding: 8px 12px;
     border: 3px solid var(--tinta);
     font-family: 'Pixelify Sans', sans-serif;
     font-size: 16px;
 }
 
+/* Botón de enviar: rojo con texto blanco */
 .boton-enviar {
-    background-color: var(--rojo);
+    --boton: var(--rojo);
     color: white;
 }
 
-/* Columna derecha */
+/* ===== COLUMNA DERECHA =====
+   Grid de 2 columnas: la ficha y el mapa ocupan las dos, y Moverse y Acciones
+   van una al lado de la otra. La última fila (1fr) se queda con el alto que
+   sobra, y los botones crecen para rellenarla: no quedan huecos vacíos */
 .columna-derecha {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    gap: var(--separacion);
 }
 
-/* Ficha del personaje */
+.panel-personaje,
+.mapa-viaje {
+    grid-column: 1 / -1;
+}
+
+/* Ficha del personaje: sus medidas crecen con el alto de la ventana */
 .panel-personaje {
-    padding: 16px;
+    padding: clamp(8px, 1.6vh, 16px);
     background-color: var(--crema);
     border: 4px solid var(--tinta);
 }
@@ -361,9 +526,17 @@ h2 {
     margin: 0;
 }
 
+.cabecera-personaje h2 {
+    font-size: clamp(18px, 2.8vh, 32px);
+}
+
+.cabecera-personaje p {
+    font-size: clamp(14px, 1.9vh, 18px);
+}
+
 .retrato {
-    width: 64px;
-    height: 64px;
+    width: clamp(44px, 9vh, 120px);
+    height: clamp(44px, 9vh, 120px);
     background-color: var(--cielo-claro);
     border: 3px solid var(--tinta);
 }
@@ -373,14 +546,14 @@ h2 {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 14px 0;
+    margin: clamp(6px, 1.3vh, 14px) 0;
     font-family: 'Silkscreen', monospace;
     font-size: 14px;
 }
 
 .barra-vida {
     flex: 1;
-    height: 18px;
+    height: clamp(14px, 2.2vh, 22px);
     background-color: #3a3470;
     border: 3px solid var(--tinta);
 }
@@ -393,18 +566,19 @@ h2 {
 
 /* Estadísticas */
 .stats {
-    padding: 10px;
+    padding: clamp(6px, 1.2vh, 12px) 10px;
     background-color: var(--tinta);
     color: white;
+    font-size: clamp(14px, 2.1vh, 22px);
 }
 
 .stats p {
-    margin: 4px 0;
+    margin: clamp(1px, 0.5vh, 8px) 0;
 }
 
 /* Mapa del viaje */
 .mapa-viaje {
-    padding: 16px;
+    padding: clamp(8px, 1.3vh, 14px) 12px;
     background-color: #fbe3b4;
     border: 4px solid var(--tinta);
 }
@@ -412,34 +586,35 @@ h2 {
 /* Texto en el que se hace clic para abrir o cerrar el mapa */
 .mapa-viaje summary {
     font-family: 'Silkscreen', monospace;
-    font-size: 24px;
+    font-size: clamp(18px, 2.5vh, 24px);
     color: var(--madera-oscura);
     cursor: pointer;
 }
 
+/* "Pulsa para verlo" va en la misma línea que el título */
 .mapa-viaje summary small {
-    display: block;
+    margin-left: 6px;
     font-family: 'Pixelify Sans', sans-serif;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 /* Separación entre el título y el tablero cuando el mapa está abierto */
 .mapa-viaje[open] summary {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 /* Tablero de 3 columnas y 2 filas */
 .tablero {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 6px;
 }
 
 .sala {
-    padding: 10px 4px;
+    padding: clamp(4px, 1vh, 10px) 4px;
     background-color: var(--verde);
     border: 3px solid var(--tinta);
-    font-size: 13px;
+    font-size: clamp(12px, 1.7vh, 15px);
     text-align: center;
 }
 
@@ -448,10 +623,250 @@ h2 {
 .tienda        { background-color: var(--rosa); }
 .sin-descubrir { background-color: white; color: #8a85a8; }
 
-/* Móvil y tablet: todo en una columna */
+/* Cajas de botones: columnas flex que llenan la última fila */
+.caja-botones {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px;
+    background-color: var(--crema);
+    border: 4px solid var(--tinta);
+}
+
+.titulo-caja {
+    margin: 0 0 8px;
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+    font-size: 13px;   /* Pequeño para que títulos largos quepan en la caja */
+    line-height: 1.3;
+    color: var(--lila);
+}
+
+/* La rejilla de botones ocupa la caja y se centra en ella */
+.caja-botones .botones {
+    flex: 1;
+    min-height: 0;           /* Puede encogerse: así las filas usan su mínimo si falta alto */
+    align-content: center;   /* Las filas se agrupan en el centro de la caja */
+    margin: 0;
+}
+
+/* Botones de las cajas: el texto crece un poco con el alto de la ventana */
+.caja-botones .action {
+    padding: 4px 6px calc(4px + var(--relieve));
+    font-size: clamp(11px, 1.7vh, 16px);
+}
+
+/* Punto intermedio de tamaño: cada fila mide entre 32 px y un máximo que
+   depende del alto de la ventana. minmax() deja que se encoja si falta sitio */
+.caja-botones {
+    --alto-fila: minmax(42px, clamp(50px, 8.5vh, 76px));
+}
+
+/* Botones de movimiento colocados en forma de brújula (cruz) */
+.botones-movimiento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, var(--alto-fila));
+    grid-template-areas:
+        ".     norte ."
+        "oeste .     este"
+        ".     sur   .";
+    gap: 6px;
+}
+
+.boton-norte { grid-area: norte; }
+.boton-sur   { grid-area: sur; }
+.boton-oeste { grid-area: oeste; }
+.boton-este  { grid-area: este; }
+
+/* Puntos cardinales: color base cielo y una flecha pixelada encima del texto */
+.botones-movimiento .action {
+    --boton: var(--cielo);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.botones-movimiento .boton-norte {   /* Norte: cielo */
+    --boton: var(--cielo);
+}
+
+.botones-movimiento .boton-oeste {   /* Oeste: naranja */
+    --boton: var(--naranja);
+}
+
+.botones-movimiento .boton-este {    /* Este: verde */
+    --boton: var(--verde);
+}
+
+.botones-movimiento .boton-sur {     /* Sur: rojo, con texto y flecha blancos */
+    --boton: var(--rojo);
+    color: white;
+}
+
+.botones-movimiento .action.boton-sur::before {   /* Más específico que la flecha general */
+    background-color: white;
+}
+
+/* Flecha de píxeles: un triángulo en escalones recortado con clip-path.
+   Cada dirección tiene su propio recorte (girarla deformaría el hueco) */
+.botones-movimiento .action::before {
+    content: "";
+    flex-shrink: 0;
+    background-color: var(--tinta);
+}
+
+/* Norte y sur: flecha ancha y baja (12 × 6 px) */
+.boton-norte::before,
+.boton-sur::before {
+    width: 12px;
+    height: 6px;
+}
+
+.boton-norte::before {
+    clip-path: polygon(33.33% 0, 66.67% 0, 66.67% 33.33%, 83.33% 33.33%, 83.33% 66.67%,
+                       100% 66.67%, 100% 100%, 0 100%, 0 66.67%, 16.67% 66.67%,
+                       16.67% 33.33%, 33.33% 33.33%);
+}
+
+.boton-sur::before {
+    clip-path: polygon(0 0, 100% 0, 100% 33.33%, 83.33% 33.33%, 83.33% 66.67%,
+                       66.67% 66.67%, 66.67% 100%, 33.33% 100%, 33.33% 66.67%,
+                       16.67% 66.67%, 16.67% 33.33%, 0 33.33%);
+}
+
+/* Oeste y este: la flecha va a la izquierda o a la derecha del texto (6 × 12 px) */
+.boton-oeste,
+.boton-este {
+    flex-direction: row !important;
+}
+
+.boton-este {
+    flex-direction: row-reverse !important;   /* Flecha detrás del texto */
+}
+
+.boton-oeste::before,
+.boton-este::before {
+    width: 6px;
+    height: 12px;
+}
+
+.boton-oeste::before {
+    clip-path: polygon(0 33.33%, 33.33% 33.33%, 33.33% 16.67%, 66.67% 16.67%, 66.67% 0,
+                       100% 0, 100% 100%, 66.67% 100%, 66.67% 83.33%, 33.33% 83.33%,
+                       33.33% 66.67%, 0 66.67%);
+}
+
+.boton-este::before {
+    clip-path: polygon(0 0, 33.33% 0, 33.33% 16.67%, 66.67% 16.67%, 66.67% 33.33%,
+                       100% 33.33%, 100% 66.67%, 66.67% 66.67%, 66.67% 83.33%,
+                       33.33% 83.33%, 33.33% 100%, 0 100%);
+}
+
+/* Pantallas de más de 700 px de alto: flechas el doble de grandes que un "píxel"
+   (16 × 8 y 8 × 16, múltiplos de 4 para que los escalones sigan nítidos) */
+@media (min-height: 700px) {
+    .boton-norte::before,
+    .boton-sur::before {
+        width: 16px;
+        height: 8px;
+    }
+
+    .boton-oeste::before,
+    .boton-este::before {
+        width: 8px;
+        height: 16px;
+    }
+}
+
+/* Botones de acciones: rejilla de 2 columnas (Ayuda ocupa la fila entera) */
+.botones-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: var(--alto-fila);
+    gap: 6px;
+}
+
+.botones-acciones .action:last-child {
+    grid-column: 1 / -1;
+}
+
+/* Un color para cada acción, en el orden del HTML:
+   Buscar, Comprar, Alfajor, Contrato y Ayuda */
+.botones-acciones .action:nth-child(1) {   /* Buscar */
+    --boton: var(--verde);
+}
+
+.botones-acciones .action:nth-child(2) {   /* Comprar */
+    --boton: var(--rosa);
+}
+
+.botones-acciones .action:nth-child(3) {   /* Alfajor */
+    --boton: var(--madera);
+}
+
+.botones-acciones .action:nth-child(4) {   /* Contrato */
+    --boton: var(--lila);
+    color: white;
+}
+
+.botones-acciones .action:nth-child(5) {   /* Ayuda */
+    --boton: var(--amarillo);
+}
+
+/* Pantallas bajas (portátiles pequeños): todo un poco más compacto */
+@media (max-height: 680px) and (min-width: 901px) {
+    :root {
+        --separacion: 8px;
+    }
+
+    .logo h1 {
+        font-size: 26px;
+    }
+
+    .logo p {
+        font-size: 14px;
+    }
+
+    /* Botones algo más bajos: reborde de 10 px y filas desde 36 px */
+    .action {
+        --relieve: 10px;
+        min-height: 38px;
+    }
+
+    .caja-botones {
+        --alto-fila: minmax(36px, clamp(44px, 8vh, 60px));
+        padding: 6px 8px;
+    }
+
+    .titulo-caja {
+        margin-bottom: 4px;
+    }
+
+    /* Mapa más compacto para dejar sitio a los botones */
+    .mapa-viaje {
+        padding: 6px 10px;
+    }
+
+    .sala {
+        padding: 2px;
+        font-size: 11px;
+    }
+}
+
+/* Móvil y tablet: todo en una columna y la página vuelve a deslizarse */
 @media (max-width: 900px) {
+    body {
+        height: auto;
+        overflow: visible;
+    }
+
     .contenedor-principal {
         grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        height: auto;
     }
 
     .cabecera,
@@ -462,14 +877,22 @@ h2 {
         grid-row: auto;
     }
 
-    .botones {
-        flex-wrap: wrap;
+    /* Sin alto disponible que repartir, la escena tiene su propio alto */
+    .escena-juego {
+        height: 300px;
+    }
+
+    .columna-derecha {
+        grid-template-rows: auto;
+    }
+
+    .caja-botones .botones {
+        flex: none;
     }
 
     /* La cabecera baja de línea si no cabe y la barra del viaje se acorta */
     .cabecera {
         flex-wrap: wrap;
-        gap: 12px;
     }
 
     .ruta-barra {
