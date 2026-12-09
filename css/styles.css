@@ -21,7 +21,8 @@
        clamp(mínimo, ideal, máximo): el valor ideal depende del tamaño de la
        ventana (vw = 1 % del ancho, vh = 1 % del alto) y nunca sale de los límites */
     --separacion: 12px;                          /* Hueco entre las zonas del juego */
-    --alto-chat: clamp(150px, 26vh, 300px);      /* Alto fijo del chat: 26 % del alto de la ventana, entre 150 y 300 px */
+    --alto-escena: clamp(200px, 56vh, 720px);    /* Alto inicial de la escena (el usuario puede cambiarlo) */
+    --alto-reservado: 280px;                     /* Alto que siempre queda para cabecera, chat mínimo y campo de comandos */
     --ancho-derecha: clamp(380px, 28vw, 540px);  /* Columna derecha: más ancha en pantallas grandes */
 }
 
@@ -41,7 +42,8 @@ body {
 
 body {
     margin: 0;
-    padding: 10px;
+    /* Margen alrededor del juego: crece con la pantalla (menos arriba y abajo, donde el alto escasea) */
+    padding: clamp(8px, 1.6vh, 20px) clamp(12px, 2vw, 40px);
     height: 100vh;    /* Navegadores antiguos */
     height: 100dvh;   /* Alto real de la ventana (tiene en cuenta las barras del navegador) */
     overflow: hidden; /* Sin scroll en la página: todo cabe en la pantalla */
@@ -63,11 +65,11 @@ h2 {
     display: grid;
     /* Izquierda flexible y derecha con el ancho de la variable */
     grid-template-columns: minmax(0, 1fr) var(--ancho-derecha);
-    /* Cabecera, escena (se estira) y mensajes (alto fijo) */
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    /* Cabecera, escena (alto ajustable por el usuario) y mensajes (el resto) */
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: var(--separacion);
     width: 100%;
-    max-width: 1920px;   /* Solo limita en pantallas enormes */
+    max-width: 1680px;   /* En pantallas muy anchas el juego no se estira de más */
     height: 100%;
 }
 
@@ -94,6 +96,65 @@ h2 {
     min-height: 0;
 }
 
+/* ===== ICONOS PIXEL ART =====
+   Cada icono es una caja pequeña recortada con clip-path en escalones
+   (rejilla de 8 × 8 "píxeles": cada paso es un 12,5 %). Se usan en
+   ::before y ::after, así que no hace falta tocar el HTML.
+   Las formas se guardan en variables para reutilizarlas */
+:root {
+    --icono-corazon: polygon(12.5% 0, 37.5% 0, 37.5% 16.67%, 62.5% 16.67%, 62.5% 0, 87.5% 0,
+        87.5% 16.67%, 100% 16.67%, 100% 50%, 87.5% 50%, 87.5% 66.67%, 75% 66.67%, 75% 83.33%,
+        62.5% 83.33%, 62.5% 100%, 37.5% 100%, 37.5% 83.33%, 25% 83.33%, 25% 66.67%,
+        12.5% 66.67%, 12.5% 50%, 0 50%, 0 16.67%, 12.5% 16.67%);
+    --icono-escudo: polygon(0 0, 100% 0, 100% 50%, 87.5% 50%, 87.5% 75%, 75% 75%, 75% 87.5%,
+        62.5% 87.5%, 62.5% 100%, 37.5% 100%, 37.5% 87.5%, 25% 87.5%, 25% 75%, 12.5% 75%,
+        12.5% 50%, 0 50%);
+    --icono-redondo: polygon(25% 0, 75% 0, 75% 12.5%, 87.5% 12.5%, 87.5% 25%, 100% 25%,
+        100% 75%, 87.5% 75%, 87.5% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%,
+        12.5% 87.5%, 12.5% 75%, 0 75%, 0 25%, 12.5% 25%, 12.5% 12.5%, 25% 12.5%);
+    --icono-rayo: polygon(50% 0, 100% 0, 75% 37.5%, 100% 37.5%, 100% 50%, 37.5% 100%,
+        25% 100%, 37.5% 62.5%, 0 62.5%, 0 50%);
+    --icono-casa: polygon(37.5% 0, 62.5% 0, 62.5% 12.5%, 75% 12.5%, 75% 25%, 87.5% 25%,
+        87.5% 37.5%, 100% 37.5%, 100% 50%, 87.5% 50%, 87.5% 100%, 12.5% 100%, 12.5% 50%,
+        0 50%, 0 37.5%, 12.5% 37.5%, 12.5% 25%, 25% 25%, 25% 12.5%, 37.5% 12.5%);
+    --icono-bandera: polygon(0 0, 100% 0, 100% 50%, 12.5% 50%, 12.5% 100%, 0 100%);
+}
+
+/* ===== ICONOS PIXEL ART A COLOR =====
+   Dibujos propios en SVG metidos en el CSS (data:image/svg+xml): cada píxel es
+   un <rect> de 1 × 1 y shape-rendering="crispEdges" mantiene los bordes nítidos.
+   Tienen contorno oscuro, brillo en una esquina y sombra en el lado contrario.
+   Se usan como fondo de ::before, así que no hacen falta archivos de imagen */
+:root {
+    --img-corazon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%231a1640'/><rect x='2' y='0' width='1' height='1' fill='%231a1640'/><rect x='3' y='0' width='1' height='1' fill='%231a1640'/><rect x='7' y='0' width='1' height='1' fill='%231a1640'/><rect x='8' y='0' width='1' height='1' fill='%231a1640'/><rect x='9' y='0' width='1' height='1' fill='%231a1640'/><rect x='0' y='1' width='1' height='1' fill='%231a1640'/><rect x='1' y='1' width='1' height='1' fill='%23ffd0d5'/><rect x='2' y='1' width='1' height='1' fill='%23ffd0d5'/><rect x='3' y='1' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='1' width='1' height='1' fill='%231a1640'/><rect x='6' y='1' width='1' height='1' fill='%231a1640'/><rect x='7' y='1' width='1' height='1' fill='%23ef3b4a'/><rect x='8' y='1' width='1' height='1' fill='%23ef3b4a'/><rect x='9' y='1' width='1' height='1' fill='%23a51d2b'/><rect x='10' y='1' width='1' height='1' fill='%231a1640'/><rect x='0' y='2' width='1' height='1' fill='%231a1640'/><rect x='1' y='2' width='1' height='1' fill='%23ffd0d5'/><rect x='2' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='3' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='2' width='1' height='1' fill='%231a1640'/><rect x='6' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='7' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='8' y='2' width='1' height='1' fill='%23ef3b4a'/><rect x='9' y='2' width='1' height='1' fill='%23a51d2b'/><rect x='10' y='2' width='1' height='1' fill='%231a1640'/><rect x='0' y='3' width='1' height='1' fill='%231a1640'/><rect x='1' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='2' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='3' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='6' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='7' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='8' y='3' width='1' height='1' fill='%23ef3b4a'/><rect x='9' y='3' width='1' height='1' fill='%23a51d2b'/><rect x='10' y='3' width='1' height='1' fill='%231a1640'/><rect x='0' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='2' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='3' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='6' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='7' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='8' y='4' width='1' height='1' fill='%23ef3b4a'/><rect x='9' y='4' width='1' height='1' fill='%23a51d2b'/><rect x='10' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='5' width='1' height='1' fill='%231a1640'/><rect x='2' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='3' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='6' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='7' y='5' width='1' height='1' fill='%23ef3b4a'/><rect x='8' y='5' width='1' height='1' fill='%23a51d2b'/><rect x='9' y='5' width='1' height='1' fill='%231a1640'/><rect x='2' y='6' width='1' height='1' fill='%231a1640'/><rect x='3' y='6' width='1' height='1' fill='%23ef3b4a'/><rect x='4' y='6' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='6' width='1' height='1' fill='%23ef3b4a'/><rect x='6' y='6' width='1' height='1' fill='%23ef3b4a'/><rect x='7' y='6' width='1' height='1' fill='%23a51d2b'/><rect x='8' y='6' width='1' height='1' fill='%231a1640'/><rect x='3' y='7' width='1' height='1' fill='%231a1640'/><rect x='4' y='7' width='1' height='1' fill='%23ef3b4a'/><rect x='5' y='7' width='1' height='1' fill='%23ef3b4a'/><rect x='6' y='7' width='1' height='1' fill='%23a51d2b'/><rect x='7' y='7' width='1' height='1' fill='%231a1640'/><rect x='4' y='8' width='1' height='1' fill='%231a1640'/><rect x='5' y='8' width='1' height='1' fill='%23a51d2b'/><rect x='6' y='8' width='1' height='1' fill='%231a1640'/><rect x='5' y='9' width='1' height='1' fill='%231a1640'/></svg>");
+    --img-rayo: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 13' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1' fill='%231a1640'/><rect x='5' y='0' width='1' height='1' fill='%231a1640'/><rect x='6' y='0' width='1' height='1' fill='%231a1640'/><rect x='7' y='0' width='1' height='1' fill='%231a1640'/><rect x='8' y='0' width='1' height='1' fill='%231a1640'/><rect x='3' y='1' width='1' height='1' fill='%231a1640'/><rect x='4' y='1' width='1' height='1' fill='%23fff6c8'/><rect x='5' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='1' width='1' height='1' fill='%231a1640'/><rect x='3' y='2' width='1' height='1' fill='%231a1640'/><rect x='4' y='2' width='1' height='1' fill='%23fff6c8'/><rect x='5' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='2' width='1' height='1' fill='%231a1640'/><rect x='2' y='3' width='1' height='1' fill='%231a1640'/><rect x='3' y='3' width='1' height='1' fill='%23fff6c8'/><rect x='4' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='3' width='1' height='1' fill='%231a1640'/><rect x='2' y='4' width='1' height='1' fill='%231a1640'/><rect x='3' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='4' width='1' height='1' fill='%231a1640'/><rect x='7' y='4' width='1' height='1' fill='%231a1640'/><rect x='8' y='4' width='1' height='1' fill='%231a1640'/><rect x='9' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='5' width='1' height='1' fill='%231a1640'/><rect x='2' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='5' width='1' height='1' fill='%23ff8c1a'/><rect x='9' y='5' width='1' height='1' fill='%231a1640'/><rect x='1' y='6' width='1' height='1' fill='%231a1640'/><rect x='2' y='6' width='1' height='1' fill='%231a1640'/><rect x='3' y='6' width='1' height='1' fill='%231a1640'/><rect x='4' y='6' width='1' height='1' fill='%231a1640'/><rect x='5' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='6' width='1' height='1' fill='%23ff8c1a'/><rect x='9' y='6' width='1' height='1' fill='%231a1640'/><rect x='4' y='7' width='1' height='1' fill='%231a1640'/><rect x='5' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='7' width='1' height='1' fill='%23ff8c1a'/><rect x='8' y='7' width='1' height='1' fill='%231a1640'/><rect x='3' y='8' width='1' height='1' fill='%231a1640'/><rect x='4' y='8' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='8' width='1' height='1' fill='%23ff8c1a'/><rect x='6' y='8' width='1' height='1' fill='%23ff8c1a'/><rect x='7' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='9' width='1' height='1' fill='%231a1640'/><rect x='4' y='9' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='9' width='1' height='1' fill='%23ff8c1a'/><rect x='6' y='9' width='1' height='1' fill='%231a1640'/><rect x='2' y='10' width='1' height='1' fill='%231a1640'/><rect x='3' y='10' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='10' width='1' height='1' fill='%23ff8c1a'/><rect x='5' y='10' width='1' height='1' fill='%231a1640'/><rect x='2' y='11' width='1' height='1' fill='%231a1640'/><rect x='3' y='11' width='1' height='1' fill='%23ff8c1a'/><rect x='4' y='11' width='1' height='1' fill='%231a1640'/><rect x='2' y='12' width='1' height='1' fill='%231a1640'/><rect x='3' y='12' width='1' height='1' fill='%231a1640'/></svg>");
+    --img-espada: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'><rect x='0' y='0' width='1' height='1' fill='%231a1640'/><rect x='1' y='0' width='1' height='1' fill='%231a1640'/><rect x='2' y='0' width='1' height='1' fill='%231a1640'/><rect x='0' y='1' width='1' height='1' fill='%231a1640'/><rect x='1' y='1' width='1' height='1' fill='%23ffffff'/><rect x='2' y='1' width='1' height='1' fill='%23c9d3e6'/><rect x='3' y='1' width='1' height='1' fill='%231a1640'/><rect x='0' y='2' width='1' height='1' fill='%231a1640'/><rect x='1' y='2' width='1' height='1' fill='%23c9d3e6'/><rect x='2' y='2' width='1' height='1' fill='%23ffffff'/><rect x='3' y='2' width='1' height='1' fill='%237d88a8'/><rect x='4' y='2' width='1' height='1' fill='%231a1640'/><rect x='1' y='3' width='1' height='1' fill='%231a1640'/><rect x='2' y='3' width='1' height='1' fill='%23c9d3e6'/><rect x='3' y='3' width='1' height='1' fill='%23ffffff'/><rect x='4' y='3' width='1' height='1' fill='%237d88a8'/><rect x='5' y='3' width='1' height='1' fill='%231a1640'/><rect x='2' y='4' width='1' height='1' fill='%231a1640'/><rect x='3' y='4' width='1' height='1' fill='%23c9d3e6'/><rect x='4' y='4' width='1' height='1' fill='%23ffffff'/><rect x='5' y='4' width='1' height='1' fill='%237d88a8'/><rect x='6' y='4' width='1' height='1' fill='%231a1640'/><rect x='3' y='5' width='1' height='1' fill='%231a1640'/><rect x='4' y='5' width='1' height='1' fill='%23c9d3e6'/><rect x='5' y='5' width='1' height='1' fill='%23ffffff'/><rect x='6' y='5' width='1' height='1' fill='%237d88a8'/><rect x='7' y='5' width='1' height='1' fill='%231a1640'/><rect x='9' y='5' width='1' height='1' fill='%231a1640'/><rect x='10' y='5' width='1' height='1' fill='%231a1640'/><rect x='4' y='6' width='1' height='1' fill='%231a1640'/><rect x='5' y='6' width='1' height='1' fill='%23c9d3e6'/><rect x='6' y='6' width='1' height='1' fill='%23ffffff'/><rect x='7' y='6' width='1' height='1' fill='%237d88a8'/><rect x='8' y='6' width='1' height='1' fill='%231a1640'/><rect x='9' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='10' y='6' width='1' height='1' fill='%231a1640'/><rect x='5' y='7' width='1' height='1' fill='%231a1640'/><rect x='6' y='7' width='1' height='1' fill='%23c9d3e6'/><rect x='7' y='7' width='1' height='1' fill='%23ffffff'/><rect x='8' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='7' width='1' height='1' fill='%231a1640'/><rect x='6' y='8' width='1' height='1' fill='%231a1640'/><rect x='7' y='8' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='8' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='8' width='1' height='1' fill='%231a1640'/><rect x='5' y='9' width='1' height='1' fill='%231a1640'/><rect x='6' y='9' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='9' width='1' height='1' fill='%231a1640'/><rect x='8' y='9' width='1' height='1' fill='%231a1640'/><rect x='9' y='9' width='1' height='1' fill='%236b3a1a'/><rect x='10' y='9' width='1' height='1' fill='%231a1640'/><rect x='4' y='10' width='1' height='1' fill='%231a1640'/><rect x='5' y='10' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='10' width='1' height='1' fill='%231a1640'/><rect x='9' y='10' width='1' height='1' fill='%231a1640'/><rect x='10' y='10' width='1' height='1' fill='%236b3a1a'/><rect x='11' y='10' width='1' height='1' fill='%231a1640'/><rect x='5' y='11' width='1' height='1' fill='%231a1640'/><rect x='10' y='11' width='1' height='1' fill='%231a1640'/><rect x='11' y='11' width='1' height='1' fill='%231a1640'/></svg>");
+    --img-moneda: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'><rect x='3' y='0' width='1' height='1' fill='%231a1640'/><rect x='4' y='0' width='1' height='1' fill='%231a1640'/><rect x='5' y='0' width='1' height='1' fill='%231a1640'/><rect x='6' y='0' width='1' height='1' fill='%231a1640'/><rect x='1' y='1' width='1' height='1' fill='%231a1640'/><rect x='2' y='1' width='1' height='1' fill='%231a1640'/><rect x='3' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='1' width='1' height='1' fill='%231a1640'/><rect x='8' y='1' width='1' height='1' fill='%231a1640'/><rect x='1' y='2' width='1' height='1' fill='%231a1640'/><rect x='2' y='2' width='1' height='1' fill='%23fff6c8'/><rect x='3' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='2' width='1' height='1' fill='%23e0a800'/><rect x='8' y='2' width='1' height='1' fill='%231a1640'/><rect x='0' y='3' width='1' height='1' fill='%231a1640'/><rect x='1' y='3' width='1' height='1' fill='%23fff6c8'/><rect x='2' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='3' width='1' height='1' fill='%231a1640'/><rect x='5' y='3' width='1' height='1' fill='%231a1640'/><rect x='6' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='3' width='1' height='1' fill='%23e0a800'/><rect x='9' y='3' width='1' height='1' fill='%231a1640'/><rect x='0' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='2' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='4' width='1' height='1' fill='%231a1640'/><rect x='4' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='4' width='1' height='1' fill='%231a1640'/><rect x='7' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='4' width='1' height='1' fill='%23e0a800'/><rect x='9' y='4' width='1' height='1' fill='%231a1640'/><rect x='0' y='5' width='1' height='1' fill='%231a1640'/><rect x='1' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='2' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='5' width='1' height='1' fill='%231a1640'/><rect x='4' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='5' width='1' height='1' fill='%231a1640'/><rect x='7' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='5' width='1' height='1' fill='%23e0a800'/><rect x='9' y='5' width='1' height='1' fill='%231a1640'/><rect x='0' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='2' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='6' width='1' height='1' fill='%231a1640'/><rect x='5' y='6' width='1' height='1' fill='%231a1640'/><rect x='6' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='6' width='1' height='1' fill='%23e0a800'/><rect x='9' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='7' width='1' height='1' fill='%231a1640'/><rect x='2' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='6' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='7' width='1' height='1' fill='%23e0a800'/><rect x='8' y='7' width='1' height='1' fill='%231a1640'/><rect x='1' y='8' width='1' height='1' fill='%231a1640'/><rect x='2' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='8' width='1' height='1' fill='%23e0a800'/><rect x='4' y='8' width='1' height='1' fill='%23e0a800'/><rect x='5' y='8' width='1' height='1' fill='%23e0a800'/><rect x='6' y='8' width='1' height='1' fill='%23e0a800'/><rect x='7' y='8' width='1' height='1' fill='%231a1640'/><rect x='8' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='9' width='1' height='1' fill='%231a1640'/><rect x='4' y='9' width='1' height='1' fill='%231a1640'/><rect x='5' y='9' width='1' height='1' fill='%231a1640'/><rect x='6' y='9' width='1' height='1' fill='%231a1640'/></svg>");
+    --img-globo: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14' shape-rendering='crispEdges'><rect x='3' y='0' width='1' height='1' fill='%231a1640'/><rect x='4' y='0' width='1' height='1' fill='%231a1640'/><rect x='5' y='0' width='1' height='1' fill='%231a1640'/><rect x='6' y='0' width='1' height='1' fill='%231a1640'/><rect x='7' y='0' width='1' height='1' fill='%231a1640'/><rect x='1' y='1' width='1' height='1' fill='%231a1640'/><rect x='2' y='1' width='1' height='1' fill='%231a1640'/><rect x='3' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='1' width='1' height='1' fill='%237a5cff'/><rect x='5' y='1' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='1' width='1' height='1' fill='%237a5cff'/><rect x='7' y='1' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='1' width='1' height='1' fill='%231a1640'/><rect x='9' y='1' width='1' height='1' fill='%231a1640'/><rect x='1' y='2' width='1' height='1' fill='%231a1640'/><rect x='2' y='2' width='1' height='1' fill='%23fff6c8'/><rect x='3' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='2' width='1' height='1' fill='%237a5cff'/><rect x='5' y='2' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='2' width='1' height='1' fill='%237a5cff'/><rect x='7' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='2' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='2' width='1' height='1' fill='%231a1640'/><rect x='0' y='3' width='1' height='1' fill='%231a1640'/><rect x='1' y='3' width='1' height='1' fill='%23ff8c1a'/><rect x='2' y='3' width='1' height='1' fill='%23fff6c8'/><rect x='3' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='3' width='1' height='1' fill='%237a5cff'/><rect x='5' y='3' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='3' width='1' height='1' fill='%237a5cff'/><rect x='7' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='3' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='3' width='1' height='1' fill='%23ff8c1a'/><rect x='10' y='3' width='1' height='1' fill='%231a1640'/><rect x='0' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='4' width='1' height='1' fill='%23ff8c1a'/><rect x='2' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='4' width='1' height='1' fill='%237a5cff'/><rect x='5' y='4' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='4' width='1' height='1' fill='%237a5cff'/><rect x='7' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='4' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='4' width='1' height='1' fill='%23ff8c1a'/><rect x='10' y='4' width='1' height='1' fill='%231a1640'/><rect x='0' y='5' width='1' height='1' fill='%231a1640'/><rect x='1' y='5' width='1' height='1' fill='%23ff8c1a'/><rect x='2' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='5' width='1' height='1' fill='%237a5cff'/><rect x='5' y='5' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='5' width='1' height='1' fill='%237a5cff'/><rect x='7' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='5' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='5' width='1' height='1' fill='%23ff8c1a'/><rect x='10' y='5' width='1' height='1' fill='%231a1640'/><rect x='0' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='6' width='1' height='1' fill='%23ff8c1a'/><rect x='2' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='3' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='6' width='1' height='1' fill='%237a5cff'/><rect x='5' y='6' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='6' width='1' height='1' fill='%237a5cff'/><rect x='7' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='6' width='1' height='1' fill='%23ffd23a'/><rect x='9' y='6' width='1' height='1' fill='%23ff8c1a'/><rect x='10' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='7' width='1' height='1' fill='%231a1640'/><rect x='2' y='7' width='1' height='1' fill='%23ff8c1a'/><rect x='3' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='4' y='7' width='1' height='1' fill='%237a5cff'/><rect x='5' y='7' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='7' width='1' height='1' fill='%237a5cff'/><rect x='7' y='7' width='1' height='1' fill='%23ffd23a'/><rect x='8' y='7' width='1' height='1' fill='%23ff8c1a'/><rect x='9' y='7' width='1' height='1' fill='%231a1640'/><rect x='2' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='8' width='1' height='1' fill='%23ff8c1a'/><rect x='4' y='8' width='1' height='1' fill='%23ffd23a'/><rect x='5' y='8' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='8' width='1' height='1' fill='%23ffd23a'/><rect x='7' y='8' width='1' height='1' fill='%23ff8c1a'/><rect x='8' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='9' width='1' height='1' fill='%231a1640'/><rect x='4' y='9' width='1' height='1' fill='%237a5cff'/><rect x='5' y='9' width='1' height='1' fill='%23ff6fb0'/><rect x='6' y='9' width='1' height='1' fill='%237a5cff'/><rect x='7' y='9' width='1' height='1' fill='%231a1640'/><rect x='4' y='10' width='1' height='1' fill='%231a1640'/><rect x='6' y='10' width='1' height='1' fill='%231a1640'/><rect x='3' y='11' width='1' height='1' fill='%231a1640'/><rect x='4' y='11' width='1' height='1' fill='%231a1640'/><rect x='5' y='11' width='1' height='1' fill='%231a1640'/><rect x='6' y='11' width='1' height='1' fill='%231a1640'/><rect x='7' y='11' width='1' height='1' fill='%231a1640'/><rect x='3' y='12' width='1' height='1' fill='%231a1640'/><rect x='4' y='12' width='1' height='1' fill='%23e3a464'/><rect x='5' y='12' width='1' height='1' fill='%23e3a464'/><rect x='6' y='12' width='1' height='1' fill='%23e3a464'/><rect x='7' y='12' width='1' height='1' fill='%231a1640'/><rect x='3' y='13' width='1' height='1' fill='%231a1640'/><rect x='4' y='13' width='1' height='1' fill='%231a1640'/><rect x='5' y='13' width='1' height='1' fill='%231a1640'/><rect x='6' y='13' width='1' height='1' fill='%231a1640'/><rect x='7' y='13' width='1' height='1' fill='%231a1640'/></svg>");
+    --img-alfajor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 9' shape-rendering='crispEdges'><rect x='2' y='0' width='1' height='1' fill='%231a1640'/><rect x='3' y='0' width='1' height='1' fill='%231a1640'/><rect x='4' y='0' width='1' height='1' fill='%231a1640'/><rect x='5' y='0' width='1' height='1' fill='%231a1640'/><rect x='6' y='0' width='1' height='1' fill='%231a1640'/><rect x='7' y='0' width='1' height='1' fill='%231a1640'/><rect x='1' y='1' width='1' height='1' fill='%231a1640'/><rect x='2' y='1' width='1' height='1' fill='%23f6cf9f'/><rect x='3' y='1' width='1' height='1' fill='%23f6cf9f'/><rect x='4' y='1' width='1' height='1' fill='%23e3a464'/><rect x='5' y='1' width='1' height='1' fill='%23e3a464'/><rect x='6' y='1' width='1' height='1' fill='%23e3a464'/><rect x='7' y='1' width='1' height='1' fill='%23e3a464'/><rect x='8' y='1' width='1' height='1' fill='%231a1640'/><rect x='0' y='2' width='1' height='1' fill='%231a1640'/><rect x='1' y='2' width='1' height='1' fill='%23f6cf9f'/><rect x='2' y='2' width='1' height='1' fill='%23e3a464'/><rect x='3' y='2' width='1' height='1' fill='%23e3a464'/><rect x='4' y='2' width='1' height='1' fill='%23e3a464'/><rect x='5' y='2' width='1' height='1' fill='%23e3a464'/><rect x='6' y='2' width='1' height='1' fill='%23e3a464'/><rect x='7' y='2' width='1' height='1' fill='%23e3a464'/><rect x='8' y='2' width='1' height='1' fill='%23e3a464'/><rect x='9' y='2' width='1' height='1' fill='%231a1640'/><rect x='0' y='3' width='1' height='1' fill='%231a1640'/><rect x='1' y='3' width='1' height='1' fill='%231a1640'/><rect x='2' y='3' width='1' height='1' fill='%231a1640'/><rect x='3' y='3' width='1' height='1' fill='%231a1640'/><rect x='4' y='3' width='1' height='1' fill='%231a1640'/><rect x='5' y='3' width='1' height='1' fill='%231a1640'/><rect x='6' y='3' width='1' height='1' fill='%231a1640'/><rect x='7' y='3' width='1' height='1' fill='%231a1640'/><rect x='8' y='3' width='1' height='1' fill='%231a1640'/><rect x='9' y='3' width='1' height='1' fill='%231a1640'/><rect x='0' y='4' width='1' height='1' fill='%231a1640'/><rect x='1' y='4' width='1' height='1' fill='%23fff6df'/><rect x='2' y='4' width='1' height='1' fill='%23fff6df'/><rect x='3' y='4' width='1' height='1' fill='%23fff6df'/><rect x='4' y='4' width='1' height='1' fill='%23fff6df'/><rect x='5' y='4' width='1' height='1' fill='%23fff6df'/><rect x='6' y='4' width='1' height='1' fill='%23fff6df'/><rect x='7' y='4' width='1' height='1' fill='%23fff6df'/><rect x='8' y='4' width='1' height='1' fill='%23fff6df'/><rect x='9' y='4' width='1' height='1' fill='%231a1640'/><rect x='0' y='5' width='1' height='1' fill='%231a1640'/><rect x='1' y='5' width='1' height='1' fill='%231a1640'/><rect x='2' y='5' width='1' height='1' fill='%231a1640'/><rect x='3' y='5' width='1' height='1' fill='%231a1640'/><rect x='4' y='5' width='1' height='1' fill='%231a1640'/><rect x='5' y='5' width='1' height='1' fill='%231a1640'/><rect x='6' y='5' width='1' height='1' fill='%231a1640'/><rect x='7' y='5' width='1' height='1' fill='%231a1640'/><rect x='8' y='5' width='1' height='1' fill='%231a1640'/><rect x='9' y='5' width='1' height='1' fill='%231a1640'/><rect x='0' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='6' width='1' height='1' fill='%23e3a464'/><rect x='2' y='6' width='1' height='1' fill='%23e3a464'/><rect x='3' y='6' width='1' height='1' fill='%23e3a464'/><rect x='4' y='6' width='1' height='1' fill='%23e3a464'/><rect x='5' y='6' width='1' height='1' fill='%23e3a464'/><rect x='6' y='6' width='1' height='1' fill='%23e3a464'/><rect x='7' y='6' width='1' height='1' fill='%23e3a464'/><rect x='8' y='6' width='1' height='1' fill='%23e3a464'/><rect x='9' y='6' width='1' height='1' fill='%231a1640'/><rect x='1' y='7' width='1' height='1' fill='%231a1640'/><rect x='2' y='7' width='1' height='1' fill='%23b9773d'/><rect x='3' y='7' width='1' height='1' fill='%23b9773d'/><rect x='4' y='7' width='1' height='1' fill='%23b9773d'/><rect x='5' y='7' width='1' height='1' fill='%23b9773d'/><rect x='6' y='7' width='1' height='1' fill='%23b9773d'/><rect x='7' y='7' width='1' height='1' fill='%23b9773d'/><rect x='8' y='7' width='1' height='1' fill='%231a1640'/><rect x='2' y='8' width='1' height='1' fill='%231a1640'/><rect x='3' y='8' width='1' height='1' fill='%231a1640'/><rect x='4' y='8' width='1' height='1' fill='%231a1640'/><rect x='5' y='8' width='1' height='1' fill='%231a1640'/><rect x='6' y='8' width='1' height='1' fill='%231a1640'/><rect x='7' y='8' width='1' height='1' fill='%231a1640'/></svg>");
+}
+
+/* ===== ESQUINAS EN ESCALÓN =====
+   Forma con 3 escalones de 4 px en cada esquina, como el pixel art.
+   Se guarda en una variable porque la usan los botones, el cartel de la sala
+   y la caja de estadísticas: clip-path: var(--esquinas-pixel) */
+:root {
+    --esquinas-pixel: polygon(
+    12px 0, calc(100% - 12px) 0,
+    calc(100% - 12px) 4px, calc(100% - 8px) 4px,
+    calc(100% - 8px) 8px, calc(100% - 4px) 8px,
+    calc(100% - 4px) 12px, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px),
+    calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px),
+    calc(100% - 12px) 100%, 12px 100%,
+    12px calc(100% - 4px), 8px calc(100% - 4px),
+    8px calc(100% - 8px), 4px calc(100% - 8px),
+    4px calc(100% - 12px), 0 calc(100% - 12px),
+    0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
+);
+}
+
 /* Cabecera */
 .cabecera {
     display: flex;
@@ -114,27 +175,77 @@ h2 {
     margin: 0;
 }
 
-/* Barra del viaje: más larga en pantallas anchas */
+/* ===== BARRA DEL VIAJE =====
+   Indica cuánto del viaje lleva hecho Manuelita: de Pehuajó (casa, a la
+   izquierda) a París (bandera, a la derecha). El JavaScript cambiará el
+   width de .ruta-avance según la sala. Un globo marca dónde va */
 .ruta-viaje {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 12px;
+    padding: 20px 14px 8px;   /* Más arriba: ahí asoma el globo */
     background-color: var(--crema);
     border: 4px solid var(--tinta);
 }
 
+/* Casa de Pehuajó (inicio) y bandera de París (destino) */
+.ruta-viaje::before,
+.ruta-viaje::after {
+    content: "";
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.ruta-viaje::before {
+    clip-path: var(--icono-casa);
+    background:
+        linear-gradient(var(--tinta), var(--tinta)) center bottom / 25% 37.5% no-repeat,  /* Puerta */
+        linear-gradient(var(--rojo) 0 50%, var(--madera) 50%);                         /* Tejado y paredes */
+}
+
+.ruta-viaje::after {
+    clip-path: var(--icono-bandera);
+    /* Mástil y bandera de Francia */
+    background: linear-gradient(90deg, var(--tinta) 0 12.5%, #2350c8 12.5% 41%,
+                                white 41% 70%, var(--rojo) 70%);
+}
+
 .ruta-barra {
     width: clamp(200px, 22vw, 420px);
-    height: 14px;
+    height: 18px;
     background-color: #ddd3bd;
     border: 3px solid var(--tinta);
 }
 
+/* Avance: naranja con rayas en diagonal y un brillo arriba */
 .ruta-avance {
+    position: relative;   /* Para colocar el globo al final */
     width: 30%;
     height: 100%;
-    background-color: var(--naranja);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) top / 100% 3px no-repeat,
+        repeating-linear-gradient(-45deg, var(--naranja) 0 6px, #ffa64d 6px 12px);
+}
+
+/* Globo de colores que marca dónde va Manuelita (dibujo pixel art a escala ×2).
+   Se coloca al final del avance, con la cesta apoyada sobre la barra */
+.ruta-avance::after {
+    content: "";
+    position: absolute;
+    right: -11px;      /* Medio globo hacia fuera: queda centrado en el final */
+    bottom: 4px;       /* La cesta queda a la altura de la barra */
+    width: 22px;       /* 11 × 14 píxeles del dibujo, a 2 px cada uno */
+    height: 28px;
+    background: var(--img-globo) center / 100% 100% no-repeat;
+    /* Efecto: flota arriba y abajo. steps(4) lo mueve de píxel en píxel
+       (a saltos, como en los videojuegos pixel art) en vez de deslizarse */
+    animation: flotar-globo 2.4s steps(4) infinite alternate;
+}
+
+@keyframes flotar-globo {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-4px); }
 }
 
 /* Menú de partida */
@@ -180,13 +291,68 @@ h2 {
     display: none;
 }
 
-/* Escena del juego: ocupa todo el alto que deja libre el chat */
+/* Escena del juego: el usuario puede cambiar su alto arrastrando la barra
+   divisoria (.divisor, la crea js/divisor.js). El chat se queda con el resto */
 .escena-juego {
     position: relative;   /* Para colocar los personajes encima del fondo */
-    height: 100%;
+    height: var(--alto-escena);
+    min-height: 160px;                                   /* Nunca más baja que esto */
+    max-height: calc(100dvh - var(--alto-reservado));    /* Siempre deja sitio al chat */
     background-color: var(--cielo);
     border: 4px solid var(--tinta);
     overflow: hidden;
+}
+
+/* ===== BARRA DIVISORIA (escena / mensajes) =====
+   La crea js/divisor.js dentro de .columna-izquierda-arriba y se coloca en el
+   hueco (gap) entre la escena y el chat. Al arrastrarla cambia el alto de la escena */
+.columna-izquierda-arriba {
+    position: relative;   /* Referencia para colocar la barra justo debajo de la escena */
+}
+
+.divisor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* Ocupa el hueco entre la escena y el chat, y un poco más para agarrarla mejor */
+    bottom: calc(-1 * var(--separacion) - 4px);
+    height: calc(var(--separacion) + 8px);
+    z-index: 3;
+    cursor: ns-resize;      /* Flecha de arriba y abajo */
+    touch-action: none;     /* En pantallas táctiles, arrastrar no desplaza la página */
+}
+
+/* Agarradera en el centro: símbolo pixel art de «ampliar y reducir»
+   (dos flechas y una raya, 9 × 9 píxeles a escala ×2).
+   El dibujo se usa como máscara (mask-image): la forma la pone el SVG y el
+   color lo pone background-color, así se puede cambiar de color con CSS */
+.divisor::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    background-color: var(--crema);
+    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1'/><rect x='3' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='2' y='2' width='1' height='1'/><rect x='3' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='1' y='4' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='5' y='4' width='1' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='7' y='4' width='1' height='1'/><rect x='8' y='4' width='1' height='1'/><rect x='2' y='6' width='1' height='1'/><rect x='3' y='6' width='1' height='1'/><rect x='4' y='6' width='1' height='1'/><rect x='5' y='6' width='1' height='1'/><rect x='6' y='6' width='1' height='1'/><rect x='3' y='7' width='1' height='1'/><rect x='4' y='7' width='1' height='1'/><rect x='5' y='7' width='1' height='1'/><rect x='4' y='8' width='1' height='1'/></svg>") center / 100% 100% no-repeat;   /* Chrome y Safari antiguos */
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1'/><rect x='3' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='5' y='1' width='1' height='1'/><rect x='2' y='2' width='1' height='1'/><rect x='3' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='5' y='2' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='1' y='4' width='1' height='1'/><rect x='2' y='4' width='1' height='1'/><rect x='3' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='5' y='4' width='1' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='7' y='4' width='1' height='1'/><rect x='8' y='4' width='1' height='1'/><rect x='2' y='6' width='1' height='1'/><rect x='3' y='6' width='1' height='1'/><rect x='4' y='6' width='1' height='1'/><rect x='5' y='6' width='1' height='1'/><rect x='6' y='6' width='1' height='1'/><rect x='3' y='7' width='1' height='1'/><rect x='4' y='7' width='1' height='1'/><rect x='5' y='7' width='1' height='1'/><rect x='4' y='8' width='1' height='1'/></svg>") center / 100% 100% no-repeat;
+}
+
+/* Al pasar el ratón, al arrastrar o al seleccionarla con el teclado, se ilumina */
+.divisor:hover::before,
+.divisor:focus-visible::before,
+.divisor.arrastrando::before {
+    background-color: var(--amarillo);
+}
+
+.divisor:focus-visible {
+    outline: none;   /* Ya se ilumina la agarradera */
+}
+
+/* Mientras se arrastra, el texto de la página no se selecciona */
+body:has(.divisor.arrastrando) {
+    user-select: none;
 }
 
 .fondo-sala {
@@ -251,20 +417,7 @@ h2 {
     text-shadow: 2px 2px 0 var(--madera-clara);   /* Letras grabadas en la madera */
 
     /* Esquinas en escalón (3 escalones de 4 px), como los botones */
-    clip-path: polygon(
-        12px 0, calc(100% - 12px) 0,
-        calc(100% - 12px) 4px, calc(100% - 8px) 4px,
-        calc(100% - 8px) 8px, calc(100% - 4px) 8px,
-        calc(100% - 4px) 12px, 100% 12px,
-        100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px),
-        calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
-        calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px),
-        calc(100% - 12px) 100%, 12px 100%,
-        12px calc(100% - 4px), 8px calc(100% - 4px),
-        8px calc(100% - 8px), 4px calc(100% - 8px),
-        4px calc(100% - 12px), 0 calc(100% - 12px),
-        0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
-    );
+    clip-path: var(--esquinas-pixel);   /* Esquinas en escalón */
 
     /* Capas, de la de arriba a la de abajo */
     background:
@@ -302,23 +455,26 @@ h2 {
 
 /* Sin animación si el usuario lo prefiere (ajuste de accesibilidad del sistema) */
 @media (prefers-reduced-motion: reduce) {
-    .nombre-sala {
+    .nombre-sala,
+    .ruta-avance::after,
+    .panel-ajustes {
         animation: none;
     }
 }
 
-/* Columna de abajo: mensajes y campo de comandos */
+/* Columna de abajo: mensajes y campo de comandos (ocupa el alto que deja la escena) */
 .columna-izquierda-abajo {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-height: 0;
 }
 
-/* Cuadro de mensajes del juego: medidas fijas y scroll propio */
+/* Cuadro de mensajes del juego: ocupa el alto que deja la escena y tiene scroll propio */
 .texto-juego {
     width: 100%;                   /* Ancho de la columna izquierda */
-    height: var(--alto-chat);      /* Alto fijo: no crece con los mensajes */
-    flex-shrink: 0;                /* No se aplasta aunque falte espacio */
+    flex: 1;                       /* Se queda con todo el alto libre */
+    min-height: 100px;             /* Nunca más bajo que esto */
     padding: 4px 12px 10px;
     background-color: var(--crema);
     border: 4px solid var(--tinta);
@@ -403,20 +559,7 @@ h2 {
     cursor: pointer;
 
     /* Forma con esquinas en escalón (3 escalones de 4 px) */
-    clip-path: polygon(
-        12px 0, calc(100% - 12px) 0,
-        calc(100% - 12px) 4px, calc(100% - 8px) 4px,
-        calc(100% - 8px) 8px, calc(100% - 4px) 8px,
-        calc(100% - 4px) 12px, 100% 12px,
-        100% calc(100% - 12px), calc(100% - 4px) calc(100% - 12px),
-        calc(100% - 4px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px),
-        calc(100% - 8px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px),
-        calc(100% - 12px) 100%, 12px 100%,
-        12px calc(100% - 4px), 8px calc(100% - 4px),
-        8px calc(100% - 8px), 4px calc(100% - 8px),
-        4px calc(100% - 12px), 0 calc(100% - 12px),
-        0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
-    );
+    clip-path: var(--esquinas-pixel);   /* Esquinas en escalón */
 
     /* Capas, de la de arriba a la de abajo.
        "center bottom X" coloca la capa a X píxeles del borde de abajo */
@@ -535,45 +678,155 @@ h2 {
 }
 
 .retrato {
-    width: clamp(44px, 9vh, 120px);
-    height: clamp(44px, 9vh, 120px);
+    width: clamp(44px, 7.5vh, 96px);
+    height: clamp(44px, 7.5vh, 96px);
     background-color: var(--cielo-claro);
     border: 3px solid var(--tinta);
 }
 
-/* Barra de vida */
+/* ===== BARRA DE VIDA =====
+   La vida de Manuelita (de 0 a 100): el JavaScript cambiará el width de
+   .barra-vida-relleno. Un corazón delante indica que es la vida */
 .vida {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin: clamp(6px, 1.3vh, 14px) 0;
-    font-family: 'Silkscreen', monospace;
-    font-size: 14px;
+}
+
+.vida::before {
+    content: "";
+    flex-shrink: 0;
+    width: 22px;    /* 11 × 10 píxeles del dibujo, a 2 px cada uno */
+    height: 20px;
+    background: var(--img-corazon) center / contain no-repeat;
 }
 
 .barra-vida {
+    position: relative;   /* Para dibujar las marcas encima */
     flex: 1;
-    height: clamp(14px, 2.2vh, 22px);
+    height: clamp(16px, 2.4vh, 24px);
     background-color: #3a3470;
     border: 3px solid var(--tinta);
 }
 
+/* Marcas cada 10 puntos de vida, por encima del relleno */
+.barra-vida::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px),
+                                          rgba(26, 22, 64, 0.45) calc(10% - 2px) 10%);
+}
+
+/* Relleno rojo con brillo arriba y sombra abajo */
 .barra-vida-relleno {
     width: 78%;
     height: 100%;
-    background-color: var(--rojo);
+    background:
+        linear-gradient(#ff8a94, #ff8a94) top / 100% 3px no-repeat,
+        linear-gradient(#b8222f, #b8222f) bottom / 100% 3px no-repeat,
+        var(--rojo);
 }
 
-/* Estadísticas */
+/* ===== ESTADÍSTICAS =====
+   Cada fila tiene un icono (::before), la etiqueta (strong) y el valor
+   (el texto que va después). Con Grid, el texto suelto también es una
+   columna, así que no hace falta tocar el HTML */
 .stats {
-    padding: clamp(6px, 1.2vh, 12px) 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;   /* Monedas y Alfajores comparten fila */
+    gap: clamp(3px, 0.5vh, 6px);
+    padding: clamp(8px, 1vh, 12px) 12px;
     background-color: var(--tinta);
     color: white;
-    font-size: clamp(14px, 2.1vh, 22px);
+    font-size: clamp(15px, 2.2vh, 22px);
+    clip-path: var(--esquinas-pixel);   /* Esquinas en escalón, como los botones */
+}
+
+/* Vida, Fuerza y Defensa ocupan la fila entera */
+.stats p:nth-child(-n+3) {
+    grid-column: 1 / -1;
 }
 
 .stats p {
-    margin: clamp(1px, 0.5vh, 8px) 0;
+    display: grid;
+    grid-template-columns: 24px 5.4em 1fr;   /* Icono, etiqueta y valor */
+    align-items: center;
+    column-gap: 8px;
+    margin: 0;
+    padding: clamp(1px, 0.4vh, 5px) 8px;
+    background-color: rgba(255, 255, 255, 0.07);   /* Franja más clara en cada fila */
+    border-left: 4px solid var(--color-stat, var(--amarillo));
+    /* Un escalón de 4 px en cada esquina */
+    clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+                       100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
+                       calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px),
+                       0 calc(100% - 4px), 0 4px, 4px 4px);
+}
+
+/* Etiqueta: pequeña, en mayúsculas pixel y del color de la estadística */
+.stats strong {
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+    font-size: 0.72em;
+    color: var(--color-stat, var(--amarillo));
+}
+
+/* Monedas y Alfajores: columnas automáticas porque la fila es más estrecha */
+.stats p:nth-child(n+4) {
+    grid-template-columns: 24px auto 1fr;
+}
+
+/* El icono se centra en su columna */
+.stats p::before {
+    justify-self: center;
+}
+
+/* Icono de cada estadística: un dibujo pixel art a color.
+   Cada píxel del dibujo mide 2 × 2 px (escala entera: así se ve nítido) */
+.stats p::before {
+    content: "";
+    width: calc(var(--icono-ancho) * 2px);
+    height: calc(var(--icono-alto) * 2px);
+    background: var(--icono) center / 100% 100% no-repeat;
+}
+
+/* Un color y un icono para cada estadística, en el orden del HTML:
+   Vida, Fuerza, Defensa, Monedas y Alfajores */
+.stats p:nth-child(1) {   /* Vida: corazón */
+    --color-stat: #ff6b77;
+    --icono: var(--img-corazon);
+    --icono-ancho: 11;   /* Tamaño del dibujo en píxeles */
+    --icono-alto: 10;
+}
+
+.stats p:nth-child(2) {   /* Fuerza: rayo */
+    --color-stat: var(--naranja);
+    --icono: var(--img-rayo);
+    --icono-ancho: 10;   /* Tamaño del dibujo en píxeles */
+    --icono-alto: 13;
+}
+
+.stats p:nth-child(3) {   /* Defensa: espada */
+    --color-stat: var(--cielo);
+    --icono: var(--img-espada);
+    --icono-ancho: 12;   /* Tamaño del dibujo en píxeles */
+    --icono-alto: 12;
+}
+
+.stats p:nth-child(4) {   /* Monedas: moneda */
+    --color-stat: var(--amarillo);
+    --icono: var(--img-moneda);
+    --icono-ancho: 10;   /* Tamaño del dibujo en píxeles */
+    --icono-alto: 10;
+}
+
+.stats p:nth-child(5) {   /* Alfajores: alfajor */
+    --color-stat: var(--madera);
+    --icono: var(--img-alfajor);
+    --icono-ancho: 10;   /* Tamaño del dibujo en píxeles */
+    --icono-alto: 9;
 }
 
 /* Mapa del viaje */
@@ -815,6 +1068,249 @@ h2 {
     --boton: var(--amarillo);
 }
 
+/* ===== VENTANA DE AJUSTES =====
+   Sin JavaScript: está oculta y se muestra cuando es el destino de la URL
+   (#ajustes), gracias a la pseudoclase :target. Los enlaces a "#" la cierran */
+.ventana-ajustes {
+    display: none;
+    position: fixed;
+    inset: 0;          /* Ocupa toda la ventana del navegador */
+    z-index: 10;       /* Por encima de todo el juego */
+    place-items: center;
+}
+
+.ventana-ajustes:target {
+    display: grid;
+}
+
+/* Fondo oscuro semitransparente; al hacer clic en él, se cierra */
+.fondo-ajustes {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(26, 22, 64, 0.75);
+    cursor: default;
+}
+
+/* Panel: contorno tinta con esquinas en escalón y la cara crema dentro */
+.panel-ajustes {
+    position: relative;   /* Por encima del fondo oscuro */
+    width: min(460px, 92vw);
+    max-height: 92dvh;
+    padding: 4px;         /* Grosor del contorno */
+    background-color: var(--tinta);
+    clip-path: var(--esquinas-pixel);
+    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+    animation: aparecer 0.25s steps(4);   /* Aparece creciendo a saltos, como en un juego retro */
+}
+
+@keyframes aparecer {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.contenido-ajustes {
+    max-height: calc(92dvh - 8px);
+    overflow-y: auto;     /* Si la pantalla es muy baja, el panel tiene su propio scroll */
+    padding: 0 20px 20px;
+    background-color: var(--crema);
+    clip-path: var(--esquinas-pixel);
+}
+
+/* Título: franja lila de lado a lado */
+.contenido-ajustes h2 {
+    margin: 0 -20px 16px;
+    padding: 14px 20px 10px;
+    background-color: var(--lila);
+    color: white;
+    font-size: 22px;
+    text-align: center;
+    text-shadow: 2px 2px 0 var(--tinta);
+}
+
+/* Formulario: dos columnas, el nombre del ajuste y su control */
+.formulario-ajustes {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px 18px;
+}
+
+/* Nombre de cada ajuste */
+.ajuste {
+    font-family: 'Silkscreen', monospace;
+    font-size: 13px;
+    color: var(--tinta);
+}
+
+/* ----- Deslizadores de volumen (pixel art) ----- */
+.formulario-ajustes input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;     /* Quitamos el aspecto del sistema para dibujar el nuestro */
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Carril: barra con contorno tinta (Chrome y Safari / Firefox) */
+.formulario-ajustes input[type="range"]::-webkit-slider-runnable-track {
+    height: 12px;
+    background-color: #ddd3bd;
+    border: 3px solid var(--tinta);
+}
+
+.formulario-ajustes input[type="range"]::-moz-range-track {
+    height: 6px;
+    background-color: #ddd3bd;
+    border: 3px solid var(--tinta);
+}
+
+/* Parte rellena del carril (solo Firefox la permite con CSS) */
+.formulario-ajustes input[type="range"]::-moz-range-progress {
+    height: 6px;
+    background-color: var(--naranja);
+    border: 3px solid var(--tinta);
+}
+
+/* Tirador: un bloque amarillo con contorno, como un botón pequeño */
+.formulario-ajustes input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 24px;
+    margin-top: -9px;     /* Centrado sobre el carril */
+    background-color: var(--amarillo);
+    border: 3px solid var(--tinta);
+    box-shadow: inset 0 -4px 0 #e0a800;   /* Relieve */
+}
+
+.formulario-ajustes input[type="range"]::-moz-range-thumb {
+    width: 8px;
+    height: 18px;
+    background-color: var(--amarillo);
+    border: 3px solid var(--tinta);
+    border-radius: 0;
+    box-shadow: inset 0 -4px 0 #e0a800;
+}
+
+/* ----- Interruptores (casillas de verificación con otro aspecto) -----
+   El círculo se dibuja con una capa de background: al marcarla, se mueve
+   a la derecha y el fondo se vuelve verde */
+.interruptor {
+    -webkit-appearance: none;
+    appearance: none;
+    justify-self: start;
+    width: 52px;
+    height: 26px;
+    margin: 0;
+    border: 3px solid var(--tinta);
+    background:
+        linear-gradient(white, white) left 3px center / 14px 14px no-repeat,   /* Botón del interruptor */
+        #ddd3bd;
+    cursor: pointer;
+}
+
+.interruptor:checked {
+    background:
+        linear-gradient(white, white) right 3px center / 14px 14px no-repeat,
+        var(--verde);
+}
+
+/* ----- Grupos de opciones (velocidad del texto y tamaño de letra) ----- */
+.grupo-opciones {
+    grid-column: 1 / -1;   /* Ocupa las dos columnas */
+    display: contents;     /* Sus hijos se colocan en la rejilla del formulario */
+}
+
+.grupo-opciones legend {
+    padding: 0;
+}
+
+/* Las tres opciones, como botones pegados */
+.opciones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 3px solid var(--tinta);
+}
+
+/* Los círculos de las opciones se esconden, pero siguen funcionando con el teclado */
+.opciones input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.opciones label {
+    padding: 6px 4px;
+    background-color: white;
+    font-size: 15px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* Separación entre opciones */
+.opciones label + input + label {
+    border-left: 3px solid var(--tinta);
+}
+
+/* Opción elegida, en amarillo */
+.opciones input:checked + label {
+    background-color: var(--amarillo);
+}
+
+/* Con el teclado, la opción seleccionada se marca con un contorno */
+.opciones input:focus-visible + label,
+.interruptor:focus-visible,
+.formulario-ajustes input[type="range"]:focus-visible {
+    outline: 3px solid var(--lila);
+    outline-offset: 2px;
+}
+
+/* Botones de abajo: Restablecer y Cerrar */
+.botones-ajustes {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 6px;
+    filter: drop-shadow(0 4px 0 rgba(26, 22, 64, 0.3));
+}
+
+.botones-ajustes .action {
+    text-decoration: none;
+}
+
+.boton-cerrar {
+    --boton: var(--verde);
+}
+
+/* ----- Ajustes que ya funcionan solo con CSS (gracias a :has) ----- */
+
+/* Silenciar todo: los deslizadores de volumen se apagan */
+.formulario-ajustes:has(#ajuste-silencio:checked) input[type="range"] {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* Animaciones desactivadas: el cartel y el globo se quedan quietos */
+body:has(#ajuste-animaciones:not(:checked)) .nombre-sala,
+body:has(#ajuste-animaciones:not(:checked)) .ruta-avance::after {
+    animation: none;
+}
+
+/* Tamaño de la letra del chat */
+body:has(#letra-pequena:checked) .texto-juego p {
+    font-size: 14px;
+}
+
+body:has(#letra-grande:checked) .texto-juego p {
+    font-size: 21px;
+}
+
+body:has(#letra-grande:checked) .texto-juego h3 {
+    font-size: 19px;
+}
+
 /* Pantallas bajas (portátiles pequeños): todo un poco más compacto */
 @media (max-height: 680px) and (min-width: 901px) {
     :root {
@@ -876,9 +1372,20 @@ h2 {
         grid-row: auto;
     }
 
-    /* Sin alto disponible que repartir, la escena tiene su propio alto */
+    /* Sin alto disponible que repartir, la escena y el chat tienen su propio alto
+       (y en el móvil no hay barra divisoria: la página ya se desliza) */
     .escena-juego {
         height: 300px;
+        max-height: none;
+    }
+
+    .divisor {
+        display: none;
+    }
+
+    .texto-juego {
+        flex: none;
+        height: 220px;
     }
 
     .columna-derecha {
