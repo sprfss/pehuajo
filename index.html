@@ -156,7 +156,7 @@
           </div>
         </div>
 
-        <!-- Mapa del viaje: cerrado al principio, se abre al hacer clic.
+      <!-- Mapa del viaje: cerrado al principio, se abre al hacer clic.
              <details> y <summary> son HTML, no necesitan JavaScript -->
         <details class="mapa-viaje">
           <summary>Mapa <small>Pulsa para verlo</small></summary>
@@ -172,17 +172,18 @@
                  Clases de estado: actual (marco amarillo y globo) o
                  sin-descubrir (niebla y cartel con "???") -->
             <div class="tablero">
-              <!-- Ilustración del mapa. srcset ofrece dos tamaños y el navegador
-                   elige el que necesita según el ancho que ocupa (sizes) y la
-                   densidad de la pantalla. width y height evitan saltos al cargar -->
+              <!-- Ilustración de la isla (WebP con el mar de alrededor transparente).
+                   srcset ofrece dos tamaños y el navegador elige el que necesita
+                   según el ancho que ocupa (sizes) y la densidad de la pantalla.
+                   width y height evitan saltos al cargar -->
               <img
                 class="mapa-imagen"
-                src="./assets/img/mapa/mapa-pehuajo-720.webp"
-                srcset="./assets/img/mapa/mapa-pehuajo-720.webp 720w,
-                        ./assets/img/mapa/mapa-pehuajo-1080.webp 1080w"
-                sizes="(max-width: 900px) 100vw, 540px"
+                src="./assets/img/mapa/isla-pehuajo-720.webp"
+                srcset="./assets/img/mapa/isla-pehuajo-720.webp 720w,
+                        ./assets/img/mapa/isla-pehuajo-1080.webp 1080w"
+                sizes="(max-width: 900px) 100vw, 660px"
                 width="720"
-                height="417"
+                height="480"
                 alt="Mapa ilustrado de la isla con las seis salas del viaje en forma de U"
               />
 
