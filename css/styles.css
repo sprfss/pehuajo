@@ -457,7 +457,9 @@ body:has(.divisor.arrastrando) {
 @media (prefers-reduced-motion: reduce) {
     .nombre-sala,
     .ruta-avance::after,
-    .panel-ajustes {
+    .panel-ajustes,
+    .sala.actual,
+    .sala.actual::after {
         animation: none;
     }
 }
@@ -641,7 +643,9 @@ body:has(.divisor.arrastrando) {
    sobra, y los botones crecen para rellenarla: no quedan huecos vacíos */
 .columna-derecha {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, 1fr): sin el 0, el mínimo de cada columna sería su contenido
+       más ancho y la columna se salía por la derecha de la ventana */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto 1fr;
     gap: var(--separacion);
 }
@@ -757,7 +761,6 @@ body:has(.divisor.arrastrando) {
     margin: 0;
     padding: clamp(1px, 0.4vh, 5px) 8px;
     background-color: rgba(255, 255, 255, 0.07);   /* Franja más clara en cada fila */
-    border-left: 4px solid var(--color-stat, var(--amarillo));
     /* Un escalón de 4 px en cada esquina */
     clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
                        100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px),
@@ -829,8 +832,12 @@ body:has(.divisor.arrastrando) {
     --icono-alto: 9;
 }
 
-/* Mapa del viaje */
+/* ===== MAPA DEL VIAJE =====
+   Pergamino desplegable (<details>) con la ilustración del mapa y,
+   encima, las 6 salas: un cartel de madera con el nombre, un marco
+   amarillo para la sala actual y niebla para las que no se han descubierto */
 .mapa-viaje {
+    min-width: 0;   /* En la rejilla de la columna, el mapa no puede ensancharla */
     padding: clamp(8px, 1.3vh, 14px) 12px;
     background-color: #fbe3b4;
     border: 4px solid var(--tinta);
@@ -856,25 +863,214 @@ body:has(.divisor.arrastrando) {
     margin-bottom: 8px;
 }
 
-/* Tablero de 3 columnas y 2 filas */
+/* ----- Tablero -----
+   Caja con la imagen del mapa. Es la referencia (position: relative) para
+   colocar las salas encima. container-type permite usar la unidad cqi
+   (1 % del ancho del tablero) para que los carteles crezcan con el mapa */
 .tablero {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-}
-
-.sala {
-    padding: clamp(4px, 1vh, 10px) 4px;
-    background-color: var(--verde);
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 720 / 417;              /* La proporción de la imagen: el tablero
+                                             mantiene su forma aunque la imagen no cargue */
+    background-color: var(--cielo);       /* Se ve si la imagen no carga */
     border: 3px solid var(--tinta);
-    font-size: clamp(12px, 1.7vh, 15px);
-    text-align: center;
+    counter-reset: sala;   /* Contador para numerar los carteles */
 }
 
-/* Estados de las salas */
-.actual        { background-color: var(--amarillo); }
-.tienda        { background-color: var(--rosa); }
-.sin-descubrir { background-color: white; color: #8a85a8; }
+/* La imagen rellena el tablero entero, debajo de las salas */
+.mapa-imagen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* Sin deformarse (el borde quita unos píxeles al hueco) */
+}
+
+/* ----- Salas -----
+   Cajas transparentes colocadas sobre su zona del dibujo. La posición y el
+   tamaño se dan en % de la imagen, así encajan a cualquier tamaño */
+.sala {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--ancho);
+    height: var(--alto);
+    counter-increment: sala;   /* 1, 2, 3... en el orden del HTML */
+}
+
+/* Posición de cada sala en la ilustración (medida sobre la imagen) */
+.sala[data-sala="1"] { --x: 7.6%;  --y: 3.1%;  --ancho: 33.7%; --alto: 29.4%; }
+.sala[data-sala="2"] { --x: 7.1%;  --y: 36.2%; --ancho: 34.2%; --alto: 28.1%; }
+.sala[data-sala="3"] { --x: 6.5%;  --y: 66.2%; --ancho: 34.8%; --alto: 30%;   }
+.sala[data-sala="4"] { --x: 63%;   --y: 66.2%; --ancho: 32.6%; --alto: 30%;   }
+.sala[data-sala="5"] { --x: 62.5%; --y: 36.2%; --ancho: 32.1%; --alto: 28.1%; }
+.sala[data-sala="6"] { --x: 61.4%; --y: 3.1%;  --ancho: 33.2%; --alto: 29.4%; }
+
+/* ----- Cartel de madera con el nombre -----
+   Tapa el cartel del dibujo, así el nombre lo pone el HTML (y el JavaScript
+   podrá cambiarlo). Lleva delante el número de la sala en una plaquita */
+.cartel-sala {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -12%);   /* Centrado y un poco más arriba */
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 6.6cqi;   /* Tan alto como los carteles de dos líneas del dibujo, para taparlos */
+    padding: 1px 6px 1px 3px;
+    background-color: var(--madera);
+    border: 2px solid var(--madera-oscura);
+    box-shadow:
+        inset 0 2px 0 #f3c58f,                  /* Brillo arriba */
+        2px 2px 0 rgba(26, 22, 64, 0.5);        /* Sombra dura */
+    font-family: 'Pixelify Sans', sans-serif;
+    font-weight: 600;
+    font-size: clamp(9px, 2.6cqi, 14px);   /* 2,6 % del ancho del mapa */
+    line-height: 1.2;
+    white-space: nowrap;                    /* El nombre en una sola línea */
+    color: var(--madera-oscura);
+}
+
+/* Número de la sala (contador CSS) */
+.cartel-sala::before {
+    content: counter(sala);
+    display: grid;
+    place-items: center;
+    width: 1.4em;
+    height: 1.4em;
+    background-color: var(--madera-oscura);
+    color: var(--crema);
+    font-family: 'Silkscreen', monospace;
+    font-weight: normal;
+    font-size: 0.85em;
+}
+
+/* ----- Sala actual -----
+   Marco amarillo con contorno tinta que parpadea a saltos, y el globo de
+   Manuelita flotando en el centro (el mismo dibujo de la barra del viaje) */
+.sala.actual {
+    box-shadow:
+        inset 0 0 0 3px var(--amarillo),
+        0 0 0 2px var(--tinta);
+    animation: parpadeo-sala 1.2s steps(1) infinite;
+}
+
+@keyframes parpadeo-sala {
+    50% {
+        box-shadow:
+            inset 0 0 0 3px var(--naranja),
+            0 0 0 2px var(--tinta);
+    }
+}
+
+.sala.actual::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: 22px;    /* 11 × 14 píxeles del dibujo, a 2 px cada uno */
+    height: 28px;
+    margin: -14px 0 0 -11px;   /* Centrado */
+    background: var(--img-globo) center / 100% 100% no-repeat;
+    filter: drop-shadow(2px 2px 0 rgba(26, 22, 64, 0.5));
+    animation: flotar-globo 2.4s steps(4) infinite alternate;
+}
+
+/* ----- Salas sin descubrir: niebla -----
+   Pergamino casi opaco con nubecillas pixel (conic-gradient pinta un
+   rectángulo de 8 × 4 px en cada baldosa de 20 × 12 px) */
+.sin-descubrir {
+    background:
+        conic-gradient(at 8px 4px, transparent 75%, rgba(255, 255, 255, 0.6) 0) 0 0 / 20px 12px,
+        conic-gradient(at 6px 4px, transparent 75%, rgba(255, 255, 255, 0.6) 0) 10px 6px / 20px 12px,
+        rgba(251, 227, 180, 0.92);
+    outline: 2px dashed rgba(107, 58, 26, 0.5);
+    outline-offset: -5px;
+}
+
+.sin-descubrir .cartel-sala {
+    color: #8a7a6a;
+}
+
+.sin-descubrir .cartel-sala::before {
+    background-color: #a8998a;   /* Plaquita apagada: aún no se sabe qué hay */
+}
+
+/* ----- Leyenda ----- */
+.leyenda-mapa {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    color: var(--madera-oscura);
+}
+
+.leyenda-mapa li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Cuadrito delante de cada texto */
+.leyenda-mapa li::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--tinta);
+    background: var(--muestra);
+}
+
+.muestra-actual        { --muestra: var(--amarillo); }
+.muestra-sin-descubrir { --muestra: #fbe3b4; }
+
+/* ----- El mapa siempre cabe en la pantalla (solo en ordenador) -----
+   La página no se desliza, así que el mapa no puede empujar los botones
+   fuera de la ventana */
+@media (min-width: 901px) {
+    /* Pantallas altas: el mapa va dentro de la columna, pero su ancho se
+       limita según el alto de la ventana. 770 px es lo que ocupan el resto
+       de zonas y 1.727 la proporción de la imagen (720 / 417): así el alto
+       del mapa nunca pasa de (alto de la ventana - 770 px) */
+    .tablero {
+        width: min(100%, calc((100dvh - 770px) * 1.727));
+        margin-inline: auto;   /* Centrado si queda más estrecho */
+    }
+}
+
+@media (min-width: 901px) and (max-height: 900px) {
+    /* Pantallas bajas: no hay sitio para el mapa dentro de la columna.
+       Al abrirlo, se despliega flotando encima de los botones, como el
+       menú de partida, y se cierra volviendo a pulsar "Mapa" */
+    .mapa-viaje {
+        position: relative;   /* Referencia para colocar el desplegable */
+        z-index: 2;           /* Por encima de las cajas de botones */
+    }
+
+    .mapa-viaje[open] summary {
+        margin-bottom: 0;
+    }
+
+    .mapa-contenido {
+        position: absolute;
+        top: calc(100% + 4px);   /* Justo debajo del borde del mapa */
+        left: -4px;              /* Alineado con el borde exterior */
+        right: -4px;
+        padding: 0 12px 10px;
+        background-color: #fbe3b4;
+        border: 4px solid var(--tinta);
+        border-top: none;        /* Parece que el pergamino se alarga */
+        box-shadow: 0 6px 0 rgba(26, 22, 64, 0.35);   /* Sombra dura */
+    }
+
+    .tablero {
+        width: 100%;   /* En el desplegable usa todo el ancho */
+    }
+}
 
 /* Cajas de botones: columnas flex que llenan la última fila */
 .caja-botones {
@@ -1292,9 +1488,11 @@ body:has(.divisor.arrastrando) {
     pointer-events: none;
 }
 
-/* Animaciones desactivadas: el cartel y el globo se quedan quietos */
+/* Animaciones desactivadas: el cartel, el globo y la sala actual del mapa se quedan quietos */
 body:has(#ajuste-animaciones:not(:checked)) .nombre-sala,
-body:has(#ajuste-animaciones:not(:checked)) .ruta-avance::after {
+body:has(#ajuste-animaciones:not(:checked)) .ruta-avance::after,
+body:has(#ajuste-animaciones:not(:checked)) .sala.actual,
+body:has(#ajuste-animaciones:not(:checked)) .sala.actual::after {
     animation: none;
 }
 
@@ -1340,14 +1538,13 @@ body:has(#letra-grande:checked) .texto-juego h3 {
         margin-bottom: 4px;
     }
 
-    /* Mapa más compacto para dejar sitio a los botones */
+    /* Mapa más compacto para dejar sitio a los botones: sin leyenda */
     .mapa-viaje {
         padding: 6px 10px;
     }
 
-    .sala {
-        padding: 2px;
-        font-size: 11px;
+    .leyenda-mapa {
+        display: none;
     }
 }
 

@@ -161,16 +161,45 @@
         <details class="mapa-viaje">
           <summary>Mapa <small>Pulsa para verlo</small></summary>
 
-          <!-- Tablero: 6 salas en 3 columnas y 2 filas -->
-          <div class="tablero">
-            <!-- Fila de arriba -->
-            <div class="sala sin-descubrir">???</div>
-            <div class="sala sin-descubrir">???</div>
-            <div class="sala sin-descubrir">???</div>
-            <!-- Fila de abajo -->
-            <div class="sala tienda">Plaza de Pehuajó</div>
-            <div class="sala actual">Cielo de Tormenta</div>
-            <div class="sala">Barco Pirata</div>
+          <!-- Contenido del mapa (tablero y leyenda). En pantallas bajas se
+               despliega flotando encima de los botones, como un menú -->
+          <div class="mapa-contenido">
+            <!-- Tablero: la ilustración del mapa con las 6 salas encima.
+                 Cada sala es una caja transparente colocada sobre su zona del
+                 dibujo (posición en % en el CSS), con un cartel de madera.
+                 data-sala guarda el id de cada sala (lo usará el JavaScript).
+                 Clases de tipo: tienda o jefe (sin clase = sala de combate).
+                 Clases de estado: actual (marco amarillo y globo) o
+                 sin-descubrir (niebla y cartel con "???") -->
+            <div class="tablero">
+              <!-- Ilustración del mapa. srcset ofrece dos tamaños y el navegador
+                   elige el que necesita según el ancho que ocupa (sizes) y la
+                   densidad de la pantalla. width y height evitan saltos al cargar -->
+              <img
+                class="mapa-imagen"
+                src="./assets/img/mapa/mapa-pehuajo-720.webp"
+                srcset="./assets/img/mapa/mapa-pehuajo-720.webp 720w,
+                        ./assets/img/mapa/mapa-pehuajo-1080.webp 1080w"
+                sizes="(max-width: 900px) 100vw, 540px"
+                width="720"
+                height="417"
+                alt="Mapa ilustrado de la isla con las seis salas del viaje en forma de U"
+              />
+
+              <!-- Salas, en el orden del viaje (de la 1 a la 6) -->
+              <div class="sala tienda" data-sala="1"><span class="cartel-sala">Plaza de Pehuajó</span></div>
+              <div class="sala actual" data-sala="2"><span class="cartel-sala">Cielo de Tormenta</span></div>
+              <div class="sala" data-sala="3"><span class="cartel-sala">Barco Pirata</span></div>
+              <div class="sala sin-descubrir" data-sala="4"><span class="cartel-sala">???</span></div>
+              <div class="sala tienda sin-descubrir" data-sala="5"><span class="cartel-sala">???</span></div>
+              <div class="sala jefe sin-descubrir" data-sala="6"><span class="cartel-sala">???</span></div>
+            </div>
+
+            <!-- Leyenda del mapa -->
+            <ul class="leyenda-mapa">
+              <li class="muestra-actual">Estás aquí</li>
+              <li class="muestra-sin-descubrir">Sin descubrir</li>
+            </ul>
           </div>
         </details>
 
