@@ -420,11 +420,11 @@ body:has(.divisor.arrastrando) {
     --madera-sombra: #b9773d;  /* Parte de abajo de la tabla */
 
     position: absolute;
-    top: 16px;
-    left: 16px;
+    top: 12px;
+    left: 12px;
     margin: 0;
-    padding: 12px 36px 14px;
-    font-size: 20px;
+    padding: 9px 30px 11px;   /* Más pequeño: tapa menos la escena */
+    font-size: 15px;
     color: var(--madera-oscura);
     text-shadow: 2px 2px 0 var(--madera-clara);   /* Letras grabadas en la madera */
 
@@ -1281,13 +1281,14 @@ body:has(.divisor.arrastrando) {
 /* ----- Foco de la sala actual -----
    Cada foco se coloca en el centro de su sala con --x y --y (en % de la
    imagen, así encaja a cualquier tamaño). Solo se ve el que tiene la
-   clase "actual" */
+   clase "actual". Cada foco lleva dentro el cartel con el nombre de su
+   sala (span.cartel-sala), que se ve siempre */
 .foco-sala {
     position: absolute;
     left: var(--x);
     top: var(--y);
     z-index: 2;                 /* Por encima de las capas ocultas */
-    display: none;
+    counter-increment: sala;    /* Número del cartel: 1, 2, 3... en el orden del HTML */
     width: 19%;
     aspect-ratio: 8 / 5;        /* Ovalado: es una luz sobre el suelo */
     translate: -50% -50%;       /* Centrado en el punto */
@@ -1303,6 +1304,15 @@ body:has(.divisor.arrastrando) {
 .foco-sala[data-sala="7"] { --x: 81%; --y: 74%; }   /* Mar de los Delfines */
 .foco-sala[data-sala="8"] { --x: 85%; --y: 46%; }   /* Boutique de París */
 .foco-sala[data-sala="9"] { --x: 85%; --y: 15%; }   /* Gran Pasarela */
+
+/* El cartel va en el borde de arriba del foco (--cartel-y: 0). El del
+   Albergue va en el de abajo, porque arriba se pisaría con los carteles
+   de la Laguna y de la Plaza, que están muy cerca */
+.foco-sala[data-sala="2"] { --cartel-y: 100%; }
+
+.tablero-mapa .cartel-sala {
+    top: var(--cartel-y, 0);
+}
 
 /* Remarque de color: solo un halo pixel alrededor de la sala (capas de
    box-shadow de 3 en 3 px, cada vez más transparentes y sin difuminar).
@@ -1329,6 +1339,20 @@ body:has(.divisor.arrastrando) {
             0 0 0 13px rgba(255, 140, 26, 0.6),
             0 0 0 18px rgba(255, 140, 26, 0.3);
     }
+}
+
+/* Cartel de la sala actual: en amarillo, para que se lea de un vistazo */
+.foco-sala.actual .cartel-sala {
+    color: var(--amarillo);
+}
+
+/* Salas por descubrir: el foco no lleva el velo de .sin-descubrir (la
+   silueta ya la pone su capa oculta) y su cartel solo enseña el número
+   (eso lo hacen las reglas generales de .sin-descubrir .cartel-sala) */
+.foco-sala.sin-descubrir {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 /* Leyenda: muestra de silueta (azul noche con contorno de luz) */
@@ -1463,6 +1487,28 @@ body:has(.divisor.arrastrando) {
         animation: latido-haz 3s ease-in-out infinite alternate;
     }
 
+    /* ----- Carteles de pie -----
+       El foco conserva el 3D para que su cartel se pueda poner de pie.
+       El cartel deshace el giro del mapa en orden inverso (primero rotateZ
+       y luego rotateX), así mira siempre de frente a la pantalla y las
+       letras pixel no se deforman. Su animación es la del mapa al revés
+       (misma duración y ritmo, ángulos cambiados de signo), así que van
+       sincronizadas */
+    .tablero-mapa .foco-sala {
+        transform-style: preserve-3d;
+    }
+
+    .tablero-mapa .cartel-sala {
+        transform-origin: center bottom;
+        transform: translate(-50%, -100%) rotateX(-30deg);   /* De pie sobre el borde de arriba del foco */
+        animation: cartel-de-pie 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes cartel-de-pie {
+        from { transform: translate(-50%, -100%) rotateZ(3deg) rotateX(-30deg); }
+        to   { transform: translate(-50%, -100%) rotateZ(-3deg) rotateX(-30deg); }
+    }
+
     .mapa-contenido .leyenda-mapa {
         margin-top: 9%;
     }
@@ -1472,6 +1518,7 @@ body:has(.divisor.arrastrando) {
    quietos (estas reglas van después de las del holograma para ganarles) */
 @media (prefers-reduced-motion: reduce) {
     .tablero-mapa,
+    .tablero-mapa .cartel-sala,
     .mapa-viaje[open] summary::before,
     .mapa-viaje[open] summary::after {
         animation: none;
@@ -1479,6 +1526,7 @@ body:has(.divisor.arrastrando) {
 }
 
 body:has(#ajuste-animaciones:not(:checked)) .tablero-mapa,
+body:has(#ajuste-animaciones:not(:checked)) .tablero-mapa .cartel-sala,
 body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::before,
 body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::after {
     animation: none;
@@ -1642,7 +1690,9 @@ body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::after {
     }
 }
 
-/* Botones de acciones: rejilla de 2 columnas y 2 filas iguales.
+/* Botones de acciones: rejilla de 2 columnas y 3 filas iguales (las
+   mismas que la brújula de Moverse): Buscar, Comprar, Alimentar y Ayuda
+   en 2 × 2, y debajo Desenmascarar, que ocupa la fila entera.
    container-type permite usar cqi (1 % del ancho de esta rejilla) */
 .botones-acciones {
     display: grid;
@@ -1655,19 +1705,15 @@ body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::after {
 /* Tamaño de letra según el ancho de la caja: la palabra «Alimentar»
    ocupa 6,25 veces el tamaño de la letra en Silkscreen, así que con
    8cqi - 3px siempre cabe en una línea (mínimo 9 px, máximo el de
-   los demás botones). «Desenmascarar» es más larga: si no cabe, se
-   parte en dos líneas con guion (DESEN-MASCARAR); hyphens usa el
-   idioma del lang="es" del HTML */
+   los demás botones). «Desenmascarar» cabe porque su botón es el
+   doble de ancho */
 .caja-botones .botones-acciones .action {
     font-size: min(clamp(11px, 1.7vh, 16px), max(9px, calc(8cqi - 3px)));
     line-height: 1.15;
-    hyphens: auto;
-    -webkit-hyphens: auto;     /* Safari */
-    overflow-wrap: anywhere;   /* Por si el navegador no sabe partirla */
 }
 
 /* Un color para cada acción, en el orden del HTML:
-   Buscar, Comprar, Alimentar y Desenmascarar */
+   Buscar, Comprar, Alimentar, Ayuda y Desenmascarar */
 .botones-acciones .action:nth-child(1) {   /* Buscar: paraguas, bufanda y contrato */
     --boton: var(--verde);
 }
@@ -1680,8 +1726,13 @@ body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::after {
     --boton: var(--madera);
 }
 
-.botones-acciones .action:nth-child(4) {   /* Desenmascarar a François (con el contrato): lila aclarado para que el texto tinta se lea bien */
+.botones-acciones .action:nth-child(4) {   /* Ayuda: los comandos del juego */
+    --boton: var(--amarillo);
+}
+
+.botones-acciones .action:nth-child(5) {   /* Desenmascarar a François (con el contrato): lila aclarado para que el texto tinta se lea bien */
     --boton: color-mix(in srgb, var(--lila) 70%, white);
+    grid-column: 1 / -1;   /* Botón largo: ocupa las dos columnas */
 }
 
 /* ===== VENTANA DE AJUSTES =====
