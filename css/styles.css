@@ -355,6 +355,18 @@ body:has(.divisor.arrastrando) {
     user-select: none;
 }
 
+/* ===== REALCE DE LAS IMÁGENES DEL JUEGO =====
+   Las imágenes de las escenas (fondos, personajes, enemigos) y el retrato
+   llevan el mismo realce de contraste y color, para que tengan la misma
+   viveza que la ilustración del mapa (muy saturada y contrastada).
+   Se aplica con CSS, así no hace falta retocar cada imagen a mano */
+.fondo-sala,
+.personaje-en-escena,
+.enemigo-en-escena,
+.retrato {
+    filter: contrast(1.12) saturate(1.3);
+}
+
 .fondo-sala {
     display: block;
     width: 100%;
@@ -460,6 +472,7 @@ body:has(.divisor.arrastrando) {
     .panel-ajustes,
     .sala.actual,
     .sala.actual::after,
+    .foco-sala.actual,
     .mapa-contenido,
     .tablero {
         animation: none;
@@ -881,7 +894,7 @@ body:has(.divisor.arrastrando) {
        Es un PNG pequeño (300 × 200, 1,4 KB) metido en el CSS en base64:
        Chrome no deja usar como máscara un archivo de imagen cuando la página
        se abre con doble clic (file://), y así funciona siempre */
-    --silueta-isla: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAADICAQAAAD41hTeAAAFJElEQVR42u3d0XajOgyFYYvV939lnaszbWfSNIBl7PD9czWrWYGIjSQLWbQGFBAl35ovf3MO+xVZ9mtHkJNf8QGHyQffnj8ca5y5crRhJ5XVsN+/DTDI/7LKyy5L/vi/mcWUF4m0y3E/hp12ttZyuL/IRcNiXnC0+HKdTttnKzbHlf7h+bFzAVnl8KNlryv3MdxkUXJps9M53XMB95OQT1jm45JVaF6YcX03298mjeJAo9xQ5DPiT/zOmxRgcmdRJCazTFxvxnSz/RNG8ofbah1rxRWhMP+pVeEnUa2ZzcXVq8K7J8Bf11L55DZLOdae3CFZ5WXZrOfhYzYTEtaN7cGE/RL3dKudTd7f14S3rDl17lg5bMKUe944MY8ZuhvutRq8j+ciLBnTVZbZGPxJkw+btDkb/e7htZJdCKuy5CmnJCyhv3p1uM3ajG+vkxyLzyItq0KMud02spKJVfzmYLpu+6zZZrfHuref4qWLcqxkXNLrK6xkMsLpnz8w5yuWYqXY57EYDCduuI2sTo8XISuVd5mWRzqENr+3ir2bKdybr4mJnXbFSOZCQY5FVpBjYdYqaPBYGFsgBU6sjje9kJBjYRmfte0tfAG6G3CZkjY7TzA+xyItCIWYSUdWhbhkaxOvhc7Ju705sEUAs2lpIys0j3SwSuzTQYqShIrHwqBQyF+hzfcWewiDDz0Wf4XWY3elHAvnfNWLHiv0NKDHXujHPe+khZICqUwLJ2dXbGSFCmlt+kYxLhQGgaGVFEiJCuWbKewzxO4sK8yuQzMUBO/2Zgrg5LQZQGsymn4seDMFUN6PJXVHQfJOVpC8Y+5RkfwVeCzMuTIM3goV0jJtBgOnzejHQkndlL/CSTXZTAGrQhAW2r0LpcYYYYjHIiuUCEuZAV2CIY+FEmlJ3tFGFUh5LZxWFI8FU5OxTgSUvEPlHes+hFbHAo+FeSsMIcdC/RgjsoJQiFWExV+h9d+wSlYweA1yLNzSaxEWij2WmjuKQiFpoVswFAqhjoV1fJY6FgZtWAXUsdAmb/QTCMFjYdocKwkLQzyW4iiEQpjdgJtKi7DQKooO37sbZFoo8FikBaMiYVWIGwZDwkJJ+m4nNDT6YZ1yQ/BYGDHRD7AqxLzNycZxwzhurDyNjb9C9zoW0L27gb9CWT8WWcGzQjR1LBAWQFjQ3YCbCous0PpVsoKsoG0Gi4VC/gqtb9sMjwXlBqwlLIEQps1gle4G/golodAYEEje0RarlAqIKG1NBoRCmEGKW+8rlGnBvkKsskuHv4LkHYQFb7EHaqbNyLMgFGJeh7X9Oi8LOBAHP1gBFalV/LbbAjCDFE3PO27osQRC2GKPtkwdS9EB+/xU/K2b+H0XPrD/fQHb04/yXDj2GoqnORZZoexZ4Wf0JDOcc2KyLpzXj3IDSpxRHJ/ZBpLq2Y8l28ILaJtB/2z8dI7FexFUq6pV5YvHyBbys/sIa+v+vOjqSn7c/ZLu+O6YeTNFPJHM479UBND482/lMP39/D9tF11EFIeuQs5yV2S74hF3vEGBJL6ccc9tefHte/aPgYk5tn99eo7wHHK6IBi7jxSz7SuMks/Fge94h7VrlEnuebYV69Wx4rAJ8i29X/z693zpM72OHOcC8DaVSeOlHx8nZBWTiilOn3sc8ubPPxnvsDjPH+6Rx3dqHurNiKlS+Ti8OIqHdnqUjsehpVe8a9Uni88v3yBFf26jvPrqhq2VbN5Mm3k7r0VYIGnCAmGBsCAYvsx/KXkFkHFxEv4AAAAASUVORK5CYII=");
+    --silueta-isla: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAADICAQAAAD41hTeAAAEL0lEQVR42u3d0babIBBGYcaV93/l6W1Pm3YlCsrAt6/PSVB3/kFAbA0YQAz/hnzzLfnbd+dtLRl5jEGl+8TKaVqUA490hR/GFmL1bVMOPdq8Pf+JdVqrq+3KDp/7s7TlVF2LrcXKh1qaXT5p3E8i91Evimj1SWt7JEsOa2fulXA9Sk4MF+rcRfv8E3NoS3PH4hnTpZIOSZt2UOWLtgapKHayQnU+EFrtKNfXwzaH64gRYXLIqxUu43wtlFjUGsIhrzZUK7/6/DzTvqDV0l34HDibEX0Si1brlcO89BfZY1IWFXMrO8xtnvzvg1ab51Ze+u5/9tZerh15/8qevL5+NuSV+dwRbTSOtWo5zErjWHhKrVwtZhXCikUxn2+bznvFohjzh0HIq6XSK2dpT9BqAcFyPtGDVhgh1kErNMMNqC2WvMLFAdkXqXBHYtEKXTLrRSrovKOgWPIKHYvhQSuMSyxaoXNm6WNB5x11MuuwcyZGqHXYlBVKIcpk1mEjaUgsEAvEUgzRei9TllgYsvqdWBheCs0YotvTOhIL7gpBLBBLDwsSC8XEkleQWCAWNhfLPCFa/6XJ1IJSiEpr3mUWJBaIhWY9lmIIy2Yw997JxMINfSwzhui017vEgrtCeJgCxAIsTYbEArHkFeyajFZon3dAHwtV9nm3qgESC8QCsQBioVnoB4kFEAvEArEAYoFYaN4JDUgsEAvEAogFYmGvzW09TAGJhTpiWfOOgbsmA0ohvPIEGxZDiQWlEK3MIxXEwtAXCBgihRcIwHOFsPEa4AUCMFeI/fJKYsEAKcwVglhOAYgFYoFYQOv7XgpiQWKBWPCSJmcD3lcIpRDEAogFk9CwuS0wqhTKLOhjocaOfjILEgvEArEAYoFYIJb7QgxLLGpBKUQlsWQWJBaIBWIBI8TSy8IQsTyxA4mF5rVy0HkHBoilGEJigVggFkAsEAvEAjqLZVIHrc+rewGlEFY3gFi0glKIYmLJKzTrsaAUwiP2QOv6Sns9LfTyygpS3JhYcgsXrYrvXsgKfCbW8cEfKYwYNNxALgwbx6IWBg2QUgtG3jHvcMPa94jh7vfZ4YbP1apzqcLgynxivTv5USjjYspUjqXEPinWzxMQpUpoTFfyY7ncjHvv9LJYjzJNqF05pnjqZdTbi7XiZFo8OzaV7oCLdSBOHNFR4AJXGYrp/8lRd9jqWOySVbhIsdiP8O1M8uuxxuSGWq04KRYzHmreNIITU/QHo+zd9IkjihmfSZsoJ/LSN+SNbZgsf2PWBx4nKT85QXnLijc2MfPTtFP0a3KC85f17pajyiPbD3aXc4Izl9XuaaPSfgB/3EvGpcnxaxc2thlWPnncseKGFIOOLR8/Z1lniCSW3O1k7UXUWWFszTr2veSKNyOIxMLbfuf/ZHvs+hJrfeEAAAAA4N/8Av5duFq9PYUYAAAAAElFTkSuQmCC");
 
     /* Efecto 3D: el tablero se inclina hacia atrás como una maqueta sobre
        una mesa. perspective() da profundidad (lo lejano se ve más pequeño)
@@ -1043,23 +1056,27 @@ body:has(.divisor.arrastrando) {
     animation: flotar-globo 2.4s steps(4) infinite alternate;
 }
 
-/* ----- Salas sin descubrir: niebla -----
-   Pergamino casi opaco con nubecillas pixel (conic-gradient pinta un
-   rectángulo de 8 × 4 px en cada baldosa de 20 × 12 px) */
+/* ----- Salas sin descubrir: silueta -----
+   Como en los mapas de mundos de los videojuegos, se ve la silueta de la
+   sala pero no sus colores ni sus detalles. backdrop-filter aplica filtros
+   a lo que hay DETRÁS de la caja de la sala (su trozo de la ilustración):
+   escala de grises, mucho contraste y poco brillo dejan las formas en
+   oscuro; encima, un velo azul noche le da el color de la silueta */
 .sin-descubrir {
-    background:
-        conic-gradient(at 8px 4px, transparent 75%, rgba(255, 255, 255, 0.6) 0) 0 0 / 20px 12px,
-        conic-gradient(at 6px 4px, transparent 75%, rgba(255, 255, 255, 0.6) 0) 10px 6px / 20px 12px,
-        rgba(251, 227, 180, 0.92);
-    outline: 2px dashed rgba(107, 58, 26, 0.5);
-    outline-offset: -5px;
+    background: rgba(38, 34, 100, 0.45);   /* Velo azul noche */
+    -webkit-backdrop-filter: grayscale(1) contrast(3) brightness(0.62);   /* Safari */
+    backdrop-filter: grayscale(1) contrast(3) brightness(0.62);
 }
 
+/* Solo se ve el número de la sala: el nombre se oculta con font-size: 0
+   (sigue en el HTML, así que un lector de pantalla lo puede leer) */
 .sin-descubrir .cartel-sala {
-    color: #cfc6e8;   /* "???" apagado: aún no se sabe qué hay */
+    font-size: 0;
+    gap: 0;
 }
 
 .sin-descubrir .cartel-sala::before {
+    font-size: clamp(10px, 2.9cqi, 16px);   /* El número mantiene su tamaño */
     color: #cfc6e8;
 }
 
@@ -1092,7 +1109,7 @@ body:has(.divisor.arrastrando) {
 }
 
 .muestra-actual        { --muestra: var(--amarillo); }
-.muestra-sin-descubrir { --muestra: #fbe3b4; }
+.muestra-sin-descubrir { --muestra: #2a2560; }   /* Silueta azul noche */
 
 /* Ángulo de giro del mapa holográfico. @property registra la variable como
    un ángulo: así el navegador sabe animarla poco a poco (una variable normal
@@ -1122,17 +1139,17 @@ body:has(.divisor.arrastrando) {
         top: 0;                                   /* A la altura de la ficha */
         right: calc(100% + var(--separacion));    /* A la izquierda de la columna */
         z-index: 5;                               /* Por encima de la escena */
-        width: min(660px, 46vw);
+        width: min(720px, 48vw);
         padding: 9% 9% 2%;      /* Sitio para las esquinas al girar el tablero */
         perspective: 1400px;    /* Profundidad para la escena 3D de dentro */
         pointer-events: none;   /* El hueco transparente no bloquea la escena */
-        /* Toda la plataforma sube y baja despacio, a saltos de píxel */
-        animation: flotar-mapa 3s steps(6) infinite alternate;
+        /* Toda la plataforma sube y baja despacio, de forma continua */
+        animation: flotar-mapa 6s ease-in-out infinite alternate;
     }
 
     @keyframes flotar-mapa {
         from { translate: 0 0; }
-        to   { translate: 0 -10px; }
+        to   { translate: 0 -5px; }   /* Sube solo 5 px */
     }
 
     /* Tablero isométrico: tumbado hacia atrás (rotateX) y girado en
@@ -1142,7 +1159,10 @@ body:has(.divisor.arrastrando) {
         width: 100%;
         margin: 0;
         transform-style: preserve-3d;
-        transform: rotateX(44deg) rotateZ(calc(-26deg + var(--giro)));
+        /* Inclinación hacia atrás: en una variable porque los nombres, el
+           globo y los rótulos la deshacen para quedarse de pie */
+        --inclinacion: 34deg;
+        transform: rotateX(var(--inclinacion)) rotateZ(calc(-26deg + var(--giro)));
         transform-origin: center center;
         /* Mientras está desplegado, gira despacio unos grados a izquierda
            y derecha sobre sí mismo, como una maqueta en un expositor */
@@ -1154,9 +1174,12 @@ body:has(.divisor.arrastrando) {
         to   { --giro: 6deg; }
     }
 
-    /* Borde de luz y brillo que siguen la costa de la isla */
+    /* Colores con más fuerza (saturate y contrast, antes de las sombras
+       para que no afecten al borde) y borde de luz y brillo que siguen
+       la costa de la isla */
     .mapa-imagen {
         filter:
+            saturate(1.45) contrast(1.12) brightness(1.04)
             drop-shadow(2px 0 0 #9ae8ff) drop-shadow(-2px 0 0 #9ae8ff)
             drop-shadow(0 2px 0 #9ae8ff) drop-shadow(0 -2px 0 #9ae8ff)
             drop-shadow(0 0 10px rgba(63, 180, 255, 0.9))
@@ -1195,12 +1218,12 @@ body:has(.divisor.arrastrando) {
 
     .cartel-sala {
         transform-origin: center bottom;
-        transform: translate(-50%, -85%) rotateZ(calc(26deg - var(--giro))) rotateX(-44deg);   /* De pie sobre el muro */
+        transform: translate(-50%, -85%) rotateZ(calc(26deg - var(--giro))) rotateX(calc(-1 * var(--inclinacion)));   /* De pie sobre el muro */
     }
 
     .sala.actual::after {
         transform-origin: center bottom;
-        transform: rotateZ(calc(26deg - var(--giro))) rotateX(-44deg);
+        transform: rotateZ(calc(26deg - var(--giro))) rotateX(calc(-1 * var(--inclinacion)));
         /* El globo flota con translate (no con transform, que ya se usa para ponerlo de pie) */
         animation: flotar-globo-mapa 2.4s steps(4) infinite alternate;
     }
@@ -1212,7 +1235,7 @@ body:has(.divisor.arrastrando) {
 
     /* Leyenda: dos etiquetas pequeñas flotando bajo la plataforma */
     .leyenda-mapa {
-        margin-top: 6%;   /* Debajo de la isla, que al girarse baja más que su caja */
+        margin-top: 13%;   /* Debajo de la isla, que al girarse baja más que su caja */
     }
 
     .leyenda-mapa li {
@@ -1220,6 +1243,245 @@ body:has(.divisor.arrastrando) {
         background-color: var(--crema);
         border: 2px solid var(--tinta);
     }
+}
+
+/* ===== MAPA DE 9 SALAS (islas recortadas) =====
+   El mapa es la ilustración tal cual (sus píxeles, sin redibujar nada),
+   recortada como un PNG sin fondo: solo se ha quitado el mar EXTERIOR,
+   siguiendo la costa de fuera. El mar entre las islas se conserva.
+   Encima van dos tipos de capas:
+   - Capas ocultas (img.capa-oculta): una por sala del tramo lineal (6 a
+     9), del mismo tamaño que el mapa y transparentes salvo en su zona,
+     que tapan entera: solo se ve la silueta de la sala (tierra y objetos
+     en azul noche con el contorno de luz, el mar en tinta), sin nada de
+     su interior. Al entrar Manuelita en la sala, el JavaScript le pone la
+     clase "oculto" a su capa y aparece la sala tal como está dibujada.
+   - Focos (span.foco-sala): uno por sala, invisibles. El JavaScript pone
+     la clase "actual" al de la sala donde está Manuelita, y ahí se
+     enciende un remarque de color que parpadea (sin tocar el dibujo) */
+.tablero-mapa {
+    /* Silueta de las islas (300 × 200, solo forma), en base64 dentro del
+       CSS porque Chrome no deja usar un archivo como máscara al abrir la
+       página con doble clic (file://). Da forma al grosor y a la plataforma */
+    --silueta-isla: url("data:image/png;base64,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");
+    transform: perspective(1000px) rotateX(16deg);   /* Móvil: un poco inclinado */
+    margin-top: -4%;
+}
+
+/* Capas ocultas: encima del mapa, ocupándolo entero */
+.capa-oculta {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ----- Foco de la sala actual -----
+   Cada foco se coloca en el centro de su sala con --x y --y (en % de la
+   imagen, así encaja a cualquier tamaño). Solo se ve el que tiene la
+   clase "actual" */
+.foco-sala {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    z-index: 2;                 /* Por encima de las capas ocultas */
+    display: none;
+    width: 19%;
+    aspect-ratio: 8 / 5;        /* Ovalado: es una luz sobre el suelo */
+    translate: -50% -50%;       /* Centrado en el punto */
+    pointer-events: none;
+}
+
+.foco-sala[data-sala="1"] { --x: 54%; --y: 22%; }   /* Plaza de Pehuajó */
+.foco-sala[data-sala="2"] { --x: 33%; --y: 19%; }   /* Albergue de Perros */
+.foco-sala[data-sala="3"] { --x: 15%; --y: 19%; }   /* Laguna de Pehuajó */
+.foco-sala[data-sala="4"] { --x: 27%; --y: 46%; }   /* Estación de tren */
+.foco-sala[data-sala="5"] { --x: 59%; --y: 45%; }   /* Cielo de Tormenta */
+.foco-sala[data-sala="6"] { --x: 49%; --y: 74%; }   /* Barco Pirata */
+.foco-sala[data-sala="7"] { --x: 81%; --y: 74%; }   /* Mar de los Delfines */
+.foco-sala[data-sala="8"] { --x: 85%; --y: 46%; }   /* Boutique de París */
+.foco-sala[data-sala="9"] { --x: 85%; --y: 15%; }   /* Gran Pasarela */
+
+/* Remarque de color: solo un halo pixel alrededor de la sala (capas de
+   box-shadow de 3 en 3 px, cada vez más transparentes y sin difuminar).
+   El interior queda transparente, así el dibujo no cambia */
+.foco-sala.actual {
+    display: block;
+    border-radius: 50%;            /* El halo sigue el óvalo */
+    box-shadow:
+        0 0 0 3px var(--amarillo),                  /* Marco */
+        0 0 0 6px var(--tinta),                     /* Contorno */
+        0 0 0 9px var(--amarillo),                  /* Halo: capa 1 */
+        0 0 0 12px rgba(255, 210, 58, 0.55),        /* Halo: capa 2 */
+        0 0 0 15px rgba(255, 210, 58, 0.25);        /* Halo: capa 3 */
+    animation: latido-foco 1.2s steps(1) infinite;
+}
+
+/* A saltos (steps), el halo cambia a naranja y crece un poco */
+@keyframes latido-foco {
+    50% {
+        box-shadow:
+            0 0 0 3px var(--naranja),
+            0 0 0 6px var(--tinta),
+            0 0 0 9px var(--naranja),
+            0 0 0 13px rgba(255, 140, 26, 0.6),
+            0 0 0 18px rgba(255, 140, 26, 0.3);
+    }
+}
+
+/* Leyenda: muestra de silueta (azul noche con contorno de luz) */
+.muestra-silueta { --muestra: #443ca8; box-shadow: inset 0 0 0 2px #9ae8ff; }
+
+@media (min-width: 901px) {
+    /* Holograma: las islas flotan sin fondo sobre un proyector.
+       - Más perspectiva: el punto de vista está más cerca (perspective
+         de 900 px), así lo lejano se encoge más y el giro se nota.
+       - Inclinación de 30° (se ve el volumen, pero no tumbado) y un
+         vaivén leve de ±3° sobre su propio plano (rotateZ).
+       - El borde de luz, el grosor (::before) y la plataforma de rejilla
+         (::after) siguen la silueta de las islas */
+    .mapa-viaje .mapa-contenido {
+        perspective: 900px;
+        perspective-origin: 50% 20%;   /* Se mira un poco desde arriba */
+    }
+
+    /* Rotación: el mapa gira sobre su propio plano (rotateZ, como un disco
+       sobre el proyector), no sobre el eje vertical de la pantalla
+       (rotateY), que lo inclinaría de un lado a otro como un balancín.
+       Primero se inclina (rotateX) y luego gira sobre sí mismo.
+       Fluidez: la animación cambia directamente la propiedad transform
+       (no una variable CSS), así la hace la tarjeta gráfica sin repintar
+       el mapa en cada fotograma. will-change le avisa de antemano */
+    .tablero-mapa {
+        --inclinacion: 30deg;
+        transform: rotateX(var(--inclinacion));
+        margin: 0;
+        will-change: transform;
+        /* Vaivén leve: solo ±3° y muy lento (14 s por cada ida) */
+        animation: girar-mapa-holo 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes girar-mapa-holo {
+        from { transform: rotateX(30deg) rotateZ(-3deg); }
+        to   { transform: rotateX(30deg) rotateZ(3deg); }
+    }
+
+    /* Líneas de escaneo: rayas de luz finas sobre las islas. La máscara
+       con la silueta hace que solo se vean encima de las islas. Van quietas:
+       moverlas obligaría a repintar todo el mapa en cada fotograma */
+    .rayas-holograma {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        /* Solo rayas finas y muy suaves: sin velo de color encima, que
+           lavaría los colores del dibujo */
+        background: repeating-linear-gradient(transparent 0 3px, rgba(154, 232, 255, 0.05) 3px 4px);
+        -webkit-mask: var(--silueta-isla) center / 100% 100% no-repeat;
+        mask: var(--silueta-isla) center / 100% 100% no-repeat;
+        transform: translateZ(1px);   /* Justo encima del dibujo */
+    }
+
+    /* ----- Haz del proyector -----
+       La luz sale del botón "Mapa" (donde se hace clic para abrirlo) y
+       se abre hacia la izquierda, hacia las islas. Es un pseudoelemento
+       del summary con forma de abanico (conic-gradient con centro en la
+       lente). Pasa por delante del mapa, pero se desvanece al entrar en él
+       (máscara con degradado), así no hace falta saber dónde acaba
+       exactamente el mapa. Solo se ve con el mapa abierto */
+    .mapa-viaje summary {
+        position: relative;   /* Referencia para el haz y el foco */
+    }
+
+    .mapa-viaje[open] summary::before {
+        content: "";
+        position: absolute;
+        right: calc(100% + 10px);         /* Sale de la lente, en el borde del botón */
+        top: 50%;
+        z-index: 6;                       /* Por delante del mapa: la luz llega a las islas */
+        width: 300px;
+        height: 360px;
+        translate: 0 -80%;                /* La punta (al 80 % del alto) queda en la lente */
+        pointer-events: none;
+        /* Tres capas, de arriba abajo:
+           1. Líneas de escaneo finas dentro del haz.
+           2. Rayos finos: un conic-gradient que se repite cada 5°.
+           3. El haz: un conic-gradient con centro en la lente (100% 80%).
+              0° es hacia arriba y los ángulos van en el sentido del reloj,
+              así que el abanico va de 258° a 318° (hacia la izquierda y un
+              poco hacia arriba): bordes transparentes y centro más claro */
+        background:
+            repeating-linear-gradient(transparent 0 3px, rgba(230, 251, 255, 0.14) 3px 4px),
+            repeating-conic-gradient(from 258deg at 100% 80%,
+                rgba(230, 251, 255, 0.22) 0 0.8deg, transparent 0.8deg 5deg),
+            conic-gradient(from 258deg at 100% 80%,
+                transparent 0deg,
+                rgba(63, 180, 255, 0.25) 12deg,
+                rgba(154, 232, 255, 0.6) 30deg,      /* Centro del haz */
+                rgba(63, 180, 255, 0.25) 48deg,
+                transparent 60deg);
+        /* La máscara recorta los rayos de fuera del abanico y hace que el haz
+           se desvanezca al entrar en el mapa, así no tapa el dibujo */
+        -webkit-mask:
+            conic-gradient(from 258deg at 100% 80%, transparent 2deg, #000 14deg 46deg, transparent 58deg),
+            linear-gradient(to left, #000 15%, rgba(0, 0, 0, 0.5) 45%, transparent 85%);
+        -webkit-mask-composite: source-in;
+        mask:
+            conic-gradient(from 258deg at 100% 80%, transparent 2deg, #000 14deg 46deg, transparent 58deg) intersect,
+            linear-gradient(to left, #000 15%, rgba(0, 0, 0, 0.5) 45%, transparent 85%);
+        /* Late muy despacio (solo cambia la opacidad: es fluido) */
+        animation: latido-haz 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes latido-haz {
+        from { opacity: 0.75; }
+        to   { opacity: 1; }
+    }
+
+    /* Lente del proyector: redonda, con centro blanco, anillos pixel cian
+       y contorno tinta, y un resplandor que late con el haz */
+    .mapa-viaje[open] summary::after {
+        content: "";
+        position: absolute;
+        right: calc(100% + 2px);
+        top: 50%;
+        z-index: 4;
+        width: 14px;
+        height: 14px;
+        translate: 0 -50%;
+        border-radius: 50%;
+        background: radial-gradient(circle,
+            #ffffff 0 25%,             /* Brillo central */
+            #9ae8ff 25% 55%,           /* Anillo claro */
+            var(--cielo) 55% 100%);    /* Anillo exterior */
+        box-shadow:
+            0 0 0 2px var(--tinta),                    /* Contorno pixel */
+            0 0 0 4px rgba(63, 180, 255, 0.45),        /* Halo */
+            0 0 14px 5px rgba(154, 232, 255, 0.75);    /* Resplandor */
+        animation: latido-haz 3s ease-in-out infinite alternate;
+    }
+
+    .mapa-contenido .leyenda-mapa {
+        margin-top: 9%;
+    }
+}
+
+/* Sin movimiento: el giro y el foco del holograma se quedan
+   quietos (estas reglas van después de las del holograma para ganarles) */
+@media (prefers-reduced-motion: reduce) {
+    .tablero-mapa,
+    .mapa-viaje[open] summary::before,
+    .mapa-viaje[open] summary::after {
+        animation: none;
+    }
+}
+
+body:has(#ajuste-animaciones:not(:checked)) .tablero-mapa,
+body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::before,
+body:has(#ajuste-animaciones:not(:checked)) .mapa-viaje[open] summary::after {
+    animation: none;
 }
 
 /* Cajas de botones: columnas flex que llenan la última fila */
@@ -1380,38 +1642,46 @@ body:has(.divisor.arrastrando) {
     }
 }
 
-/* Botones de acciones: rejilla de 2 columnas (Ayuda ocupa la fila entera) */
+/* Botones de acciones: rejilla de 2 columnas y 2 filas iguales.
+   container-type permite usar cqi (1 % del ancho de esta rejilla) */
 .botones-acciones {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     grid-auto-rows: var(--alto-fila);
     gap: 6px;
+    container-type: inline-size;
 }
 
-.botones-acciones .action:last-child {
-    grid-column: 1 / -1;
+/* Tamaño de letra según el ancho de la caja: la palabra «Alimentar»
+   ocupa 6,25 veces el tamaño de la letra en Silkscreen, así que con
+   8cqi - 3px siempre cabe en una línea (mínimo 9 px, máximo el de
+   los demás botones). «Desenmascarar» es más larga: si no cabe, se
+   parte en dos líneas con guion (DESEN-MASCARAR); hyphens usa el
+   idioma del lang="es" del HTML */
+.caja-botones .botones-acciones .action {
+    font-size: min(clamp(11px, 1.7vh, 16px), max(9px, calc(8cqi - 3px)));
+    line-height: 1.15;
+    hyphens: auto;
+    -webkit-hyphens: auto;     /* Safari */
+    overflow-wrap: anywhere;   /* Por si el navegador no sabe partirla */
 }
 
 /* Un color para cada acción, en el orden del HTML:
-   Buscar, Comprar, Alfajor, Contrato y Ayuda */
-.botones-acciones .action:nth-child(1) {   /* Buscar */
+   Buscar, Comprar, Alimentar y Desenmascarar */
+.botones-acciones .action:nth-child(1) {   /* Buscar: paraguas, bufanda y contrato */
     --boton: var(--verde);
 }
 
-.botones-acciones .action:nth-child(2) {   /* Comprar */
+.botones-acciones .action:nth-child(2) {   /* Comprar: alfajores en las tiendas */
     --boton: var(--rosa);
 }
 
-.botones-acciones .action:nth-child(3) {   /* Alfajor */
+.botones-acciones .action:nth-child(3) {   /* Alimentar: un alfajor a los perros del albergue */
     --boton: var(--madera);
 }
 
-.botones-acciones .action:nth-child(4) {   /* Contrato: lila aclarado para que el texto tinta se lea bien */
+.botones-acciones .action:nth-child(4) {   /* Desenmascarar a François (con el contrato): lila aclarado para que el texto tinta se lea bien */
     --boton: color-mix(in srgb, var(--lila) 70%, white);
-}
-
-.botones-acciones .action:nth-child(5) {   /* Ayuda */
-    --boton: var(--amarillo);
 }
 
 /* ===== VENTANA DE AJUSTES =====
@@ -1642,6 +1912,7 @@ body:has(.divisor.arrastrando) {
 body:has(#ajuste-animaciones:not(:checked)) .nombre-sala,
 body:has(#ajuste-animaciones:not(:checked)) .ruta-avance::after,
 body:has(#ajuste-animaciones:not(:checked)) .sala.actual,
+body:has(#ajuste-animaciones:not(:checked)) .foco-sala.actual,
 body:has(#ajuste-animaciones:not(:checked)) .sala.actual::after,
 body:has(#ajuste-animaciones:not(:checked)) .mapa-contenido,
 body:has(#ajuste-animaciones:not(:checked)) .tablero {

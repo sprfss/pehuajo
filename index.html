@@ -161,45 +161,72 @@
         <details class="mapa-viaje">
           <summary>Mapa <small>Pulsa para verlo</small></summary>
 
-          <!-- Contenido del mapa (tablero y leyenda). En pantallas bajas se
-               despliega flotando encima de los botones, como un menú -->
+          <!-- Contenido del mapa (tablero y leyenda). En ordenador se
+               despliega flotando encima de la escena, como un holograma -->
           <div class="mapa-contenido">
-            <!-- Tablero: la ilustración del mapa con las 6 salas encima.
-                 Cada sala es una caja transparente colocada sobre su zona del
-                 dibujo (posición en % en el CSS), con un cartel de madera.
-                 data-sala guarda el id de cada sala (lo usará el JavaScript).
-                 Clases de tipo: tienda o jefe (sin clase = sala de combate).
-                 Clases de estado: actual (marco amarillo y globo) o
-                 sin-descubrir (niebla y cartel con "???") -->
-            <div class="tablero">
-              <!-- Ilustración de la isla (WebP con el mar de alrededor transparente).
-                   srcset ofrece dos tamaños y el navegador elige el que necesita
-                   según el ancho que ocupa (sizes) y la densidad de la pantalla.
-                   width y height evitan saltos al cargar -->
+            <!-- Tablero: la ilustración del mapa tal cual, sin el mar exterior
+                 (PNG sin fondo) y, encima, tres tipos de capas:
+                 - una capa oculta por cada sala del tramo lineal (6 a 9), que
+                   solo deja ver su silueta: al entrar Manuelita en esa sala, el
+                   JavaScript le pone la clase "oculto" y aparece la sala.
+                 - un foco por sala: el JavaScript pone la clase "actual" al de la
+                   sala donde está Manuelita y ahí parpadea un remarque de color.
+                 - las rayas de escaneo del holograma (solo decoración).
+                 data-sala dice de qué sala es cada capa o foco (su id) -->
+            <div class="tablero tablero-mapa">
+              <!-- Ilustración del mapa. srcset ofrece dos tamaños y el navegador
+                   elige el que necesita según el ancho que ocupa (sizes) y la
+                   densidad de la pantalla. width y height evitan saltos al cargar -->
               <img
                 class="mapa-imagen"
-                src="./assets/img/mapa/isla-pehuajo-720.webp"
-                srcset="./assets/img/mapa/isla-pehuajo-720.webp 720w,
-                        ./assets/img/mapa/isla-pehuajo-1080.webp 1080w"
-                sizes="(max-width: 900px) 100vw, 660px"
-                width="720"
-                height="480"
-                alt="Mapa ilustrado de la isla con las seis salas del viaje en forma de U"
+                src="./assets/img/mapa/islas9-pehuajo-800.webp"
+                srcset="./assets/img/mapa/islas9-pehuajo-800.webp 800w,
+                        ./assets/img/mapa/islas9-pehuajo-1536.webp 1536w"
+                sizes="(max-width: 900px) 100vw, 720px"
+                width="800"
+                height="533"
+                alt="Mapa ilustrado de las islas de Pehuajó con las nueve salas del viaje"
               />
 
-              <!-- Salas, en el orden del viaje (de la 1 a la 6) -->
-              <div class="sala tienda" data-sala="1"><span class="cartel-sala">Plaza de Pehuajó</span></div>
-              <div class="sala actual" data-sala="2"><span class="cartel-sala">Cielo de Tormenta</span></div>
-              <div class="sala" data-sala="3"><span class="cartel-sala">Barco Pirata</span></div>
-              <div class="sala sin-descubrir" data-sala="4"><span class="cartel-sala">???</span></div>
-              <div class="sala tienda sin-descubrir" data-sala="5"><span class="cartel-sala">???</span></div>
-              <div class="sala jefe sin-descubrir" data-sala="6"><span class="cartel-sala">???</span></div>
+              <!-- Capas ocultas del tramo lineal: solo la silueta de cada sala
+                   (decorativas: alt vacío) -->
+              <img class="capa-oculta" data-sala="6" alt="" width="800" height="533"
+                   src="./assets/img/mapa/oculta-sala-6-800.webp"
+                   srcset="./assets/img/mapa/oculta-sala-6-800.webp 800w, ./assets/img/mapa/oculta-sala-6-1536.webp 1536w"
+                   sizes="(max-width: 900px) 100vw, 720px" />
+              <img class="capa-oculta" data-sala="7" alt="" width="800" height="533"
+                   src="./assets/img/mapa/oculta-sala-7-800.webp"
+                   srcset="./assets/img/mapa/oculta-sala-7-800.webp 800w, ./assets/img/mapa/oculta-sala-7-1536.webp 1536w"
+                   sizes="(max-width: 900px) 100vw, 720px" />
+              <img class="capa-oculta" data-sala="8" alt="" width="800" height="533"
+                   src="./assets/img/mapa/oculta-sala-8-800.webp"
+                   srcset="./assets/img/mapa/oculta-sala-8-800.webp 800w, ./assets/img/mapa/oculta-sala-8-1536.webp 1536w"
+                   sizes="(max-width: 900px) 100vw, 720px" />
+              <img class="capa-oculta" data-sala="9" alt="" width="800" height="533"
+                   src="./assets/img/mapa/oculta-sala-9-800.webp"
+                   srcset="./assets/img/mapa/oculta-sala-9-800.webp 800w, ./assets/img/mapa/oculta-sala-9-1536.webp 1536w"
+                   sizes="(max-width: 900px) 100vw, 720px" />
+
+              <!-- Focos de la sala actual (decorativos: sin texto). Al empezar,
+                   Manuelita está en la Plaza (sala 1) -->
+              <span class="foco-sala actual" data-sala="1"></span>
+              <span class="foco-sala" data-sala="2"></span>
+              <span class="foco-sala" data-sala="3"></span>
+              <span class="foco-sala" data-sala="4"></span>
+              <span class="foco-sala" data-sala="5"></span>
+              <span class="foco-sala" data-sala="6"></span>
+              <span class="foco-sala" data-sala="7"></span>
+              <span class="foco-sala" data-sala="8"></span>
+              <span class="foco-sala" data-sala="9"></span>
+
+              <!-- Rayas de escaneo del holograma (decorativas) -->
+              <span class="rayas-holograma"></span>
             </div>
 
             <!-- Leyenda del mapa -->
             <ul class="leyenda-mapa">
               <li class="muestra-actual">Estás aquí</li>
-              <li class="muestra-sin-descubrir">Sin descubrir</li>
+              <li class="muestra-silueta">Silueta: sala por descubrir</li>
             </ul>
           </div>
         </details>
