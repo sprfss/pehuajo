@@ -6,6 +6,12 @@
     <!-- Juego basado en la pelicula Manuelita (1999) de Manuel Garcia Ferré -->
     <title>Pehuajó</title>
     <link rel="stylesheet" href="./css/styles.css" />
+    <!-- Scripts con defer: se ejecutan en orden cuando el HTML ya está cargado.
+         gameState.js tiene los datos de la partida (salas, enemigos, Manuelita),
+         navegacion.js mueve a Manuelita entre las salas (usa gameState.js)
+         y divisor.js crea la barra para cambiar el alto de la escena -->
+    <script src="./js/gameState.js" defer></script>
+    <script src="./js/navegacion.js" defer></script>
     <script src="./js/divisor.js" defer></script>
   </head>
   <body>
@@ -32,7 +38,7 @@
             <button class="action">Nueva partida</button>
             <button class="action">Guardar partida</button>
             <button class="action">Cargar partida</button>
-	    <a class="action" href="#ajustes">Ajustes</a>	
+            <a class="action" href="#ajustes">Ajustes</a>
           </div>
         </details>
       </div>
@@ -40,31 +46,34 @@
       <!-- Columna izquierda superior: escena del juego -->
       <div class="columna-izquierda-arriba">
         <div class="escena-juego">
-          <!-- Fondo de la sala -->
+          <!-- Fondo de la sala (las imágenes están en assets/img/imagenes-fondo/) -->
           <img
-            src="#"
+            src="./assets/img/imagenes-fondo/plaza-pehuajo.png"
             class="fondo-sala"
-            alt="Cielo de tormenta sobre el mar"
+            alt="Plaza de Pehuajó"
           />
 
-          <!-- Protagonista: Manuelita en su globo -->
+          <!-- Protagonista: Manuelita en su globo.
+               Oculta con la clase "oculto" hasta que tenga su sprite: con src="#"
+               el navegador no encuentra imagen y enseñaría el texto alt -->
           <img
             src="#"
-            class="personaje-en-escena"
+            class="personaje-en-escena oculto"
             id="manuelita-img"
             alt="Manuelita en su globo"
           />
 
-          <!-- Enemigos: dos nubarrones gruñones -->
+          <!-- Enemigos: dos nubarrones gruñones.
+               Ocultos hasta tener sprite y hasta que haya un encuentro -->
           <img
             src="#"
-            class="enemigo-en-escena"
+            class="enemigo-en-escena oculto"
             id="nubarron1-img"
             alt="Nubarrón gruñón"
           />
           <img
             src="#"
-            class="enemigo-en-escena"
+            class="enemigo-en-escena oculto"
             id="nubarron2-img"
             alt="Nubarrón gruñón"
           />
@@ -78,7 +87,7 @@
           />
 
           <!-- Cartel con el nombre de la sala -->
-          <h2 class="nombre-sala">Cielo de Tormenta</h2>
+          <h2 class="nombre-sala">Plaza de Pehuajó</h2>
         </div>
       </div>
 
@@ -156,7 +165,7 @@
           </div>
         </div>
 
-      <!-- Mapa del viaje: cerrado al principio, se abre al hacer clic.
+        <!-- Mapa del viaje: cerrado al principio, se abre al hacer clic.
              <details> y <summary> son HTML, no necesitan JavaScript -->
         <details class="mapa-viaje">
           <summary>Mapa <small>Pulsa para verlo</small></summary>
@@ -169,8 +178,9 @@
                  - una capa oculta por cada sala del tramo lineal (6 a 9), que
                    solo deja ver su silueta: al entrar Manuelita en esa sala, el
                    JavaScript le pone la clase "oculto" y aparece la sala.
-                 - un foco por sala: el JavaScript pone la clase "actual" al de la
-                   sala donde está Manuelita y ahí parpadea un remarque de color.
+                 - un foco por sala con el cartel de su nombre: el JavaScript pone
+                   la clase "actual" al de la sala donde está Manuelita y ahí
+                   parpadea un remarque de color.
                  - las rayas de escaneo del holograma (solo decoración).
                  data-sala dice de qué sala es cada capa o foco (su id) -->
             <div class="tablero tablero-mapa">
@@ -207,17 +217,22 @@
                    srcset="./assets/img/mapa/oculta-sala-9-800.webp 800w, ./assets/img/mapa/oculta-sala-9-1536.webp 1536w"
                    sizes="(max-width: 900px) 100vw, 720px" />
 
-              <!-- Focos de la sala actual (decorativos: sin texto). Al empezar,
-                   Manuelita está en la Plaza (sala 1) -->
-              <span class="foco-sala actual" data-sala="1"></span>
-              <span class="foco-sala" data-sala="2"></span>
-              <span class="foco-sala" data-sala="3"></span>
-              <span class="foco-sala" data-sala="4"></span>
-              <span class="foco-sala" data-sala="5"></span>
-              <span class="foco-sala" data-sala="6"></span>
-              <span class="foco-sala" data-sala="7"></span>
-              <span class="foco-sala" data-sala="8"></span>
-              <span class="foco-sala" data-sala="9"></span>
+              <!-- Focos y carteles: uno por sala, en el centro de su zona del
+                   dibujo. El cartel lleva el nombre en letra pixel y un número
+                   (contador CSS). El JavaScript pone la clase "actual" al foco de
+                   la sala donde está Manuelita (halo de color que parpadea) y le
+                   quita "sin-descubrir" al entrar en una sala del tramo lineal
+                   (hasta entonces su cartel solo enseña el número).
+                   Al empezar, Manuelita está en la Plaza (sala 1) -->
+              <span class="foco-sala actual" data-sala="1"><span class="cartel-sala">Plaza de Pehuajó</span></span>
+              <span class="foco-sala" data-sala="2"><span class="cartel-sala">Albergue de Perros</span></span>
+              <span class="foco-sala" data-sala="3"><span class="cartel-sala">Laguna de Pehuajó</span></span>
+              <span class="foco-sala" data-sala="4"><span class="cartel-sala">Estación de tren</span></span>
+              <span class="foco-sala" data-sala="5"><span class="cartel-sala">Cielo de Tormenta</span></span>
+              <span class="foco-sala sin-descubrir" data-sala="6"><span class="cartel-sala">Barco Pirata</span></span>
+              <span class="foco-sala sin-descubrir" data-sala="7"><span class="cartel-sala">Mar de los Delfines</span></span>
+              <span class="foco-sala sin-descubrir" data-sala="8"><span class="cartel-sala">Boutique de París</span></span>
+              <span class="foco-sala sin-descubrir" data-sala="9"><span class="cartel-sala">Gran Pasarela</span></span>
 
               <!-- Rayas de escaneo del holograma (decorativas) -->
               <span class="rayas-holograma"></span>
@@ -242,7 +257,7 @@
           </div>
         </div>
 
-        <!-- Caja de acciones (el alfajor hace de poción) -->
+        <!-- Caja de acciones: 2 × 2 y Desenmascarar a lo ancho debajo -->
         <div class="caja-botones">
           <h3 class="titulo-caja">Acciones</h3>
           <div class="botones botones-acciones">
@@ -255,19 +270,6 @@
         </div>
       </div>
     </div>
-<!-- =============================================================
-     PEHUAJÓ - Ventana de ajustes: fragmento para pegar en index.html
-
-     1) En el menú de partida, cambia el enlace del gestor:
-
-            <a class="action" href="#">Gestor de contenidos</a>
-
-        por este:
-
-            <a class="action" href="#ajustes">Ajustes</a>
-
-     2) Pega la sección de abajo justo antes de </body>.
-     ============================================================= -->
 
     <!-- ===== VENTANA DE AJUSTES =====
          Se abre con el enlace "Ajustes" del menú (href="#ajustes"): el CSS la
