@@ -1,6 +1,28 @@
 /* Importación de fuentes de Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400..700&display=swap');
 
+/* ----- Emoticonos del chat (☔, 🐶, 🎈...) -----
+   Fuente propia que solo se usa para los emoticonos:
+   - src: local() toma la fuente de emoticonos que ya trae el sistema
+     (Windows, Mac, Linux o Android), sin descargar nada.
+   - unicode-range: solo se aplica a los caracteres de esos rangos
+     (símbolos, dingbats y emoticonos); las letras siguen en Pixelify Sans.
+   - size-adjust: escala los emoticonos para que tengan el mismo alto que
+     las letras pixel (sin esto salen más grandes que el texto).
+   - ascent-override / descent-override: los asientan en la línea del
+     texto, sin que suban ni separen las líneas. */
+@font-face {
+    font-family: 'Emoticonos Pehuajo';
+    src: local('Segoe UI Emoji'),          /* Windows */
+         local('Apple Color Emoji'),       /* Mac e iPhone */
+         local('Noto Color Emoji');        /* Linux y Android */
+    unicode-range: U+2190-21FF, U+2300-23FF, U+2600-27BF, U+2B00-2BFF,
+                   U+1F000-1FAFF, U+FE0F, U+200D;
+    size-adjust: 88%;
+    ascent-override: 90%;
+    descent-override: 15%;
+}
+
 /* Colores del juego y medidas que se repiten */
 :root {
     --tinta: #1a1640;
