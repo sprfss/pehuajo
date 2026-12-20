@@ -243,7 +243,7 @@ h2 {
 /* Avance: naranja con rayas en diagonal y un brillo arriba */
 .ruta-avance {
     position: relative;   /* Para colocar el globo al final */
-    width: 30%;
+    width: 0%;            /* Partida nueva: Manuelita está en casa. El JavaScript lo irá cambiando */
     height: 100%;
     background:
         linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) top / 100% 3px no-repeat,
@@ -535,6 +535,9 @@ body:has(.divisor.arrastrando) {
 .texto-juego p {
     margin: 0;
     font-size: 17px;
+    /* Primero la fuente de los emoticonos: el navegador solo la usa para
+       los caracteres de su unicode-range; el resto, en Pixelify Sans */
+    font-family: 'Emoticonos Pehuajo', 'Pixelify Sans', sans-serif;
 }
 
 /* Barra de scroll (Chrome y Safari) */
@@ -719,9 +722,12 @@ body:has(.divisor.arrastrando) {
 }
 
 .retrato {
-    width: clamp(44px, 7.5vh, 96px);
-    height: clamp(44px, 7.5vh, 96px);
-    background-color: var(--cielo-claro);
+    width: clamp(56px, 10vh, 120px);      /* Más grande que antes (44 a 96 px) */
+    height: clamp(56px, 10vh, 120px);
+    flex-shrink: 0;               /* El cuadro no se encoge aunque falte sitio */
+    object-fit: contain;          /* La imagen cabe entera en el cuadro, sin deformarse */
+    object-position: center;      /* Y queda centrada */
+    background-color: transparent;   /* Sin fondo propio: se ve el crema del panel */
     border: 3px solid var(--tinta);
 }
 
@@ -762,7 +768,7 @@ body:has(.divisor.arrastrando) {
 
 /* Relleno rojo con brillo arriba y sombra abajo */
 .barra-vida-relleno {
-    width: 78%;
+    width: 100%;          /* Partida nueva: vida llena. El JavaScript lo irá cambiando */
     height: 100%;
     background:
         linear-gradient(#ff8a94, #ff8a94) top / 100% 3px no-repeat,

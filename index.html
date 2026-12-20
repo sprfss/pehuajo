@@ -7,12 +7,10 @@
     <title>Pehuajó</title>
     <link rel="stylesheet" href="./css/styles.css" />
     <!-- Scripts con defer: se ejecutan en orden cuando el HTML ya está cargado.
-         gameState.js tiene los datos de la partida (salas, enemigos, Manuelita),
-         navegacion.js mueve a Manuelita entre las salas (usa gameState.js)
-         y divisor.js crea la barra para cambiar el alto de la escena -->
+         gameState.js tiene los datos de la partida (salas, enemigos, Manuelita)
+         divisor-pantalla.js crea la barra para cambiar el alto de la escena -->
     <script src="./js/gameState.js" defer></script>
-    <script src="./js/navegacion.js" defer></script>
-    <script src="./js/divisor.js" defer></script>
+    <script src="./js/divisor-pantalla.js" defer></script>
   </head>
   <body>
     <!-- Contenedor principal de la página -->
@@ -49,42 +47,37 @@
         <div class="escena-juego">
           <!-- Fondo de la sala (las imágenes están en assets/img/imagenes-fondo/) -->
           <img
-            src="./assets/img/imagenes-fondo/plaza-pehuajo.png"
+            src="./assets/img/fondo/plaza-pehuajo.png"
             class="fondo-sala"
             alt="Plaza de Pehuajó"
           />
 
-          <!-- Protagonista: Manuelita en su globo.
-               Oculta con la clase "oculto" hasta que tenga su sprite: con src="#"
-               el navegador no encuentra imagen y enseñaría el texto alt -->
-          <img
-            src="#"
-            class="personaje-en-escena oculto"
-            id="manuelita-img"
-            alt="Manuelita en su globo"
+          <!-- Protagonista: Manuelita en su globo.-->
+          
+          <img src="./assets/img/manuelita/manuelita.png" 
+               class="retrato" 
+               alt="Retrato de Manuelita" 
           />
+          
+          
 
-          <!-- Enemigos de la sala: ocultos hasta que haya un encuentro.
-               (La Plaza, donde se empieza, no tiene monstruos) -->
+          <!-- Enemigo de la sala: oculto hasta que haya un encuentro.
+               El JavaScript pondrá en src la imagen del enemigo que toque
+               (pitbull, sapo, nubarrón...) y le quitará la clase "oculto".
+               La Plaza, donde se empieza, no tiene monstruos -->
           <img
             src="#"
             class="enemigo-en-escena oculto"
-            id="nubarron1-img"
-            alt="Nubarrón gruñón"
-          />
-          <img
-            src="#"
-            class="enemigo-en-escena oculto"
-            id="nubarron2-img"
-            alt="Nubarrón gruñón"
+            id="enemigo-img"
+            alt="Enemigo"
           />
 
           <!-- Jefe final: oculto con la clase "oculto" hasta la Gran Pasarela -->
           <img
             src="#"
             class="enemigo-en-escena oculto"
-            id="agente-img"
-            alt="El agente embaucador"
+            id="francois-img"
+            alt="François, el agente embaucador"
           />
 
           <!-- Cartel con el nombre de la sala -->
@@ -124,10 +117,10 @@
         <!-- Ficha del personaje -->
         <div class="panel-personaje">
           <div class="cabecera-personaje">
-            <img src="#" class="retrato" alt="Retrato de Manuelita" />
+            <img src="assets/img/manuelita/manuelita-frente.png" class="retrato" alt="Retrato de Manuelita" />
             <div>
               <h2>Manuelita</h2>
-              <p>Vive en Pehuajó</p>
+              <p>Coqueta, audaz y enamoradiza</p>
             </div>
           </div>
 
@@ -210,12 +203,12 @@
                    (hasta entonces su cartel solo enseña el número).
                    Al empezar, Manuelita está en la Plaza (sala 1) -->
               <span class="foco-sala actual" data-sala="1"><span class="cartel-sala">Plaza de Pehuajó</span></span>
-              <span class="foco-sala" data-sala="2"><span class="cartel-sala">Albergue de Perros</span></span>
+              <span class="foco-sala" data-sala="2"><span class="cartel-sala">Albergue de Perritos</span></span>
               <span class="foco-sala" data-sala="3"><span class="cartel-sala">Laguna de Pehuajó</span></span>
               <span class="foco-sala" data-sala="4"><span class="cartel-sala">Estación de tren</span></span>
               <span class="foco-sala" data-sala="5"><span class="cartel-sala">Cielo de Tormenta</span></span>
               <span class="foco-sala sin-descubrir" data-sala="6"><span class="cartel-sala">Barco Pirata</span></span>
-              <span class="foco-sala sin-descubrir" data-sala="7"><span class="cartel-sala">Mar de los Delfines</span></span>
+              <span class="foco-sala sin-descubrir" data-sala="7"><span class="cartel-sala">Mar de Delfines</span></span>
               <span class="foco-sala sin-descubrir" data-sala="8"><span class="cartel-sala">Boutique de París</span></span>
               <span class="foco-sala sin-descubrir" data-sala="9"><span class="cartel-sala">Gran Pasarela</span></span>
 

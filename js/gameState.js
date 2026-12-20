@@ -9,8 +9,11 @@
    Cada salida guarda el id de la sala a la que se llega por ahí.
    Si por ese punto cardinal no se puede ir a ninguna sala se le asigna el valor -1
    
-   Las propiedas del objeto son las del pdf. A player (Manuelita) se le añaden
-   las propiedades booleandas: umbrella y scarf. 
+   Las propiedades del objeto son las del pdf. 
+   
+   A player (Manuelita) se le añaden las propiedades booleanas: umbrella y scarf. 
+   Y la propiedad img para mostrar también su imagen aunque no lo pida el enunciado.
+
    En los enemigos se añade la propiedad 'type' según el tipo de enemigo: tierra, aire, agua dulce o agua salada.
 
    El mapa sigue el diseño de las 9 salas creadas: plaza pehuajó, albergue de perros, laguna de sapos, 
@@ -19,21 +22,22 @@
 */
 
 // Ruta a la carpeta de las imagenes de fondo
-const RUTA_FONDO = 'assets/img/imagenes-fondo/';
-// Ruta a la carpeta de las imaǵenes de los enemigos
+const RUTA_FONDO = 'assets/img/fondo/';
+// Ruta a la carpeta de las imágenes de los enemigos
 const RUTA_ENEMIGOS = 'assets/img/enemigos/';
-
+// Ruta a la carpeta de las imágenes de manuelita (diferentes planos)
+const RUTA_MANUELITA = 'assets/img/manuelita/';
 
 // Objeto literal principal
 const defaultGameState = {
 
 
-    /* Personaje princial: Manuelita
+    /* Personaje principal: Manuelita
        Los valores de vida, fuerza, defensa, bonos, oro y pociones son
        provisionales 
     */
     
-    // Propiedad jugador, que a su vez es un objeto literal con 9 + 2 propiedades
+    // Propiedad jugador, que a su vez es un objeto literal con 9 + 3 propiedades
     player: {
         name: 'Manuelita',
         health: 100,        // Salud
@@ -43,13 +47,14 @@ const defaultGameState = {
         defenseBonus: 0,    // Bono de defensa por objeto (la bufanda de lana)
         currentRoom: 1,     // Empieza en la Plaza de Pehuajó
         gold: 15,           // Oro (monedas)
-        potions: 0,         // Alfajores ara recuperar salud
+        potions: 0,         // Alfajores para recuperar salud
         umbrella: false,   // Guardo si tiene el paraguas o no, por defecto no, es booleano
-        scarf: false        // Guardo si tiene la bufando o no, por defecto no, es booleano
+        scarf: false,       // Guardo si tiene la bufanda o no, por defecto no, es booleano
+        img: 'manuelita.png'
 
     },
 
-    // Propiedad mapa, que a su vez es un objeto literal con otros 2 objetos literales (rooms y enemies) que poseen propiedades 
+    // Propiedad mapa, que a su vez es un objeto literal con otros 2 arrrays de objetos (rooms y enemies) que poseen propiedades 
     map: {
         /* 9 salas: 
              - Zona libre (1 a 5): se puede ir y venir.
@@ -77,7 +82,7 @@ const defaultGameState = {
                 id: 2,
                 name: 'Albergue de Perros',
                 description: 'Ladridos por todas partes.. 🐶 Los pitbulls del albergue tienen hambre... ten cuidado !!! ' + 'quizás se calmen si les das alfajores.',
-                monsterProb: 0.5,     // Ponemos siempre 0.5 para todas las salas, ya se gestionará en el futuro
+                monsterProb: 0.5,     // Ponemos siempre 0.5 para todas las salas con enemigos/monstruos, ya se gestionará en el futuro
                 isShop: false,        // NO es una tienda
                 north: -1,             // NO hay sala norte
                 south: 4,              // Estación de tren
@@ -114,7 +119,7 @@ const defaultGameState = {
                 name: 'Cielo de Tormenta',
                 description: 'Tras un arco de piedra, un acantilado sobre el mar embravecido y un globo atado a un poste...🎈' + 'Si Manuelita quiere coger ese globo' +
                 ' y poner rumbo a cumplir su sueño en París debe recolectar: un alfajor, una bufanda y un paraguas. La tempestad es brava y sin esto Manuelita no sobrevivirá a su aventura ⛈️',
-                monsterProb: 0,        // 0 mientras no se sube al globo (al subir: 0.5)
+                monsterProb: 0.5,        // 0 mientras no se sube al globo (al subir: 0.5)
                 isShop: false,         // NO es una tienda
                 north: 1,              // Plaza de Pehuajó
                 south: 6,              // Barco Pirata (solo con bufanda, paraguas y 1 alfajor)
@@ -137,7 +142,7 @@ const defaultGameState = {
             {
                 id: 7,
                 name: 'Mar de los Delfines',
-                description: 'Has caído en un mar de delfines.. 🐬 que suerte !!' + ' Son muy simpáticos y se ofrecen a llevarte hasta París ✨, ' + 'pero unos pulpos enredones lo van a poner tan sencillo 🐙',
+                description: 'Has caído en un mar de delfines.. 🐬 que suerte !!' + ' Son muy simpáticos y se ofrecen a llevarte hasta París ✨, ' + 'pero unos pulpos enredones no te lo van a poner tan sencillo 🐙',
                 monsterProb: 0.5,
                 isShop: false,
                 north: 8,              // Boutique de París
@@ -173,7 +178,7 @@ const defaultGameState = {
         ],
 
         // Enemigos, en el orden en que aparecen en el viaje. Sus valores de vida, fuerza y defensa son provisionales.
-        // Propiedad enemigos, que es un array de objetos literales de tipo enemy que tienen sus propiedades 7 + 1
+        // Propiedad enemigos, que es un array de objetos literales de tipo enemy que tienen sus propiedades 7 + 2 (id y type)
         // El enunciado no lo pide expresamente, pero considero que es mejor asociarles un id a cada uno también. Más en mi caso que cada enemigo
         // tiene sentido en una sala concreta no en cualquier
         enemies: [
@@ -226,7 +231,7 @@ const defaultGameState = {
                 name: 'Pulpo enredón',
                 type: 'agua-salada',
                 isBoss: false,
-                description: 'Con sus ocho brazos lo enreda todo y pretende llevarte a las profundides del océano. Vive en el Mar de los Delfines.',
+                description: 'Con sus ocho brazos lo enreda todo y pretende llevarte a las profundidades del océano. Vive en el Mar de los Delfines.',
                 health: 50,
                 strength: 15,
                 defense: 7,
@@ -237,11 +242,11 @@ const defaultGameState = {
                 name: 'François',
                 type: 'tierra',
                 isBoss: true,          // El único jefe del juego
-                description: 'El agente embaucador, chaqueta amarilla, corbata roja y un contrato con tu firma copiada. ' + 'A golpes no hay manera de acabar con el, hay que desenmascararlo.',
+                description: 'El agente embaucador, chaqueta amarilla, corbata roja, descarado y teatral. ' + 'A golpes no hay manera de acabar con el, hay que desenmascararlo.',
                 health: 120,
                 strength: 20,
                 defense: 99,
-                img: 'agente-embaucador.png'
+                img: 'francois.png'
             }
         ]
     }
@@ -253,8 +258,8 @@ const defaultGameState = {
 
 function showManuelita() {
 
-    // Variabled de impresión
-    let output = document.getElementById('manuelita');
+    // Variables de impresión
+    let output = document.getElementById('manuelita-datos');
 
     // Accedemos al objeto player y lo guardamos
     const player = defaultGameState.player;
@@ -276,12 +281,21 @@ function showManuelita() {
 
     // Metemos el template dentro del elemento del HTML
     output.innerHTML = template;
+
+    // Como tengo ya generada la imagen de Manuelita, la muestro también
+
+    // Buscamos la etiqueta <img> del héroe
+    let imagen = document.getElementById('manuelita-img');
+    // Ruta de la imagen
+    imagen.src = RUTA_MANUELITA + player.img;
+    // Texto alternativo con el nombre de la sala 
+    imagen.alt = player.name;
 }
 
 // Creamos una función que devuelve un número aleatorio
 function random(min,max){
         return Math.floor(Math.random() * (max-min+1))+min;
-    }
+}
 
 // Creamos un diccionario clave-valor de las etiquetas de cada campo en español para las salas
 const etiquetas = {
@@ -349,7 +363,7 @@ function showEnemy() {
     const enemies = defaultGameState.map.enemies;
     const enemy = enemies[random(0, enemies.length - 1)];
 
-    // Esta vez escribimos cada propiedad a mano sin usar un diccionario y sin recorrer el array enemy, 
+    // Esta vez escribimos cada propiedad a mano sin usar un diccionario y sin recorrer el objeto enemy, 
     // sino accediendo a las propiedades como en showManuelita()
     let template = `
         <u>DATOS DEL ENEMIGO</u><br>
@@ -369,12 +383,12 @@ function showEnemy() {
 
     // Última parte, mostrar la imagen
 
-    // Buscamos la etiqueta <img> de la sala
+    // Buscamos la etiqueta <img> del enemigo
     let imagen = document.getElementById('enemigo-img');
 
     // Le asignamos la ruta: carpeta de enemigos + nombre del archivo del enemigo elegido
     imagen.src = RUTA_ENEMIGOS + enemy.img;
 
-    // Texto alternativo con el nombre de la sala 
+    // Texto alternativo con el nombre del enemigo 
     imagen.alt = enemy.name;
 }

@@ -17,11 +17,16 @@
             max-width: 200px;
             height: auto;
         }
+        /* Imagen de Manuelita: ancho máximo de 200px y altura proporcional */
+        #manuelita-img {
+            max-width: 200px;
+            height: auto;
+        }
     </style>
 </head>
 <body>
     <!-- Botones para mostrar datos -->
-     <button onclick="showManuelita()">Muestra protagonista</button>
+     <button onclick="showManuelita()">Muestra héroe</button>
      <!-- Estos 2 métodos usan aleatoriedad -->
      <button onclick="showRoom()">Muestra sala</button>
      <button onclick="showEnemy()">Muestra enemigo</button>
@@ -30,12 +35,18 @@
     <br><br>
 
     <!-- Divs de impresión de datos -->
-    <div id="manuelita"></div>
+
+    <!-- div de manuelita, creado con imagen adjunta como los otros 2 -->
+    <div id="manuelita">
+        <div id="manuelita-datos"></div>
+        <br>
+        <img id="manuelita-img" src="" alt="">
+    </div>
 
     <!-- Estética -->
     <br>
     
-    <!-- div para imprirmir  los datos de la sala-->
+    <!-- div para imprimir  los datos de la sala-->
     <div id="sala">
         <!-- Aquí va la información de la sala, añadimos este div para que .innerHTML no se cargue la imagen 
          ya que sustituye todo-->
