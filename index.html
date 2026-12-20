@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -24,7 +24,8 @@
           <p>Vive la historia de Manuelita</p>
         </div>
 
-        <!-- Barra del viaje: de Pehuajó (casa) a París (bandera) -->
+        <!-- Barra del viaje: de Pehuajó (casa) a París (bandera).
+             Al empezar, Manuelita está en casa: avance 0 -->
         <div class="ruta-viaje">
           <div class="ruta-barra">
             <div class="ruta-avance"></div>
@@ -63,8 +64,8 @@
             alt="Manuelita en su globo"
           />
 
-          <!-- Enemigos: dos nubarrones gruñones.
-               Ocultos hasta tener sprite y hasta que haya un encuentro -->
+          <!-- Enemigos de la sala: ocultos hasta que haya un encuentro.
+               (La Plaza, donde se empieza, no tiene monstruos) -->
           <img
             src="#"
             class="enemigo-en-escena oculto"
@@ -93,36 +94,18 @@
 
       <!-- Columna izquierda inferior: textos y botones -->
       <div class="columna-izquierda-abajo">
+        <!-- Mensajes del juego. Al cargar, navegacion.js escribe aquí la
+             introducción y la descripción de la sala (sacada de gameState.js),
+             y después va añadiendo los mensajes nuevos -->
         <div class="texto-juego">
-          <h3>Descripción del lugar</h3>
+          <h3>Bienvenida</h3>
           <p>
-            Plaza de Pehuajó. Huele a pan recién hecho y los vecinos charlan
-            junto al almacén. En medio de la plaza hay un globo atado a una
-            farola.
+            ¡Bienvenida a Pehuajó! 🐢 Manuelita es una tortuga que sueña con
+            viajar a París 🗼 Para conseguirlo tendrá que reunir unos objetos y
+            subir al globo del Cielo de Tormenta 🎈 Muévete con los puntos
+            cardinales, usa las acciones de cada sala y escribe «ayuda» si te
+            pierdes. ¡Buen viaje! 💜
           </p>
-
-          <h3>Viaje</h3>
-          <p>
-            Cielo de Tormenta. Te subiste a la cesta solo para mirar y la cuerda
-            se soltó. El viento empuja el globo hacia el mar.
-          </p>
-
-          <h3>Encuentro</h3>
-          <p>¡Dos nubarrones gruñones te lanzan granizo!</p>
-
-          <h3>Acción</h3>
-          <p>
-            Manuelita golpea con el paraguas: el primer nubarrón pierde 12 de
-            vida.
-          </p>
-
-          <h3>Aviso</h3>
-          <p>
-            Hacia el norte solo hay más nubes negras. ¡Por ahí no se puede ir!
-          </p>
-
-          <h3>Mensaje</h3>
-          <p>Te comes un alfajor y recuperas 20 de vida.</p>
         </div>
 
         <!-- Campo para escribir comandos y botón de enviar -->
@@ -148,20 +131,22 @@
             </div>
           </div>
 
-          <!-- Barra de vida -->
+          <!-- Barra de vida: llena al empezar (el ancho lo pone el CSS) -->
           <div class="vida">
             <div class="barra-vida">
               <div class="barra-vida-relleno"></div>
             </div>
           </div>
 
-          <!-- Estadísticas del personaje -->
+          <!-- Estadísticas del personaje: los valores de una partida nueva
+               (player en gameState.js). Aún no tiene paraguas ni bufanda,
+               así que los bonos de fuerza y defensa valen 0 -->
           <div class="stats">
-            <p><strong>Vida:</strong> 78/100</p>
-            <p><strong>Fuerza:</strong> 10 (+8 Paraguas de viaje)</p>
-            <p><strong>Defensa:</strong> 5 (+9 Bufanda de lana)</p>
-            <p><strong>Monedas:</strong> 21</p>
-            <p><strong>Alfajores:</strong> 5/5</p>
+            <p><strong>Vida:</strong> 100</p>
+            <p><strong>Fuerza:</strong> 10 (+0, sin paraguas)</p>
+            <p><strong>Defensa:</strong> 5 (+0, sin bufanda)</p>
+            <p><strong>Monedas:</strong> 15</p>
+            <p><strong>Alfajores:</strong> 0</p>
           </div>
         </div>
 

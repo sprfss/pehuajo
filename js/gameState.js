@@ -1,8 +1,7 @@
-/* =============================================================
+/* 
    PEHUAJÓ - Estructura de datos inicial
 
-   defaultGameState es un objeto literal con todos los datos de
-   una partida nueva:
+   defaultGameState es un objeto literal con todos los datos de una partida nueva:
      - player: los datos de Manuelita (la protagonista)
      - map: las salas (rooms) y los enemigos (enemies)
 
@@ -10,25 +9,31 @@
    Cada salida guarda el id de la sala a la que se llega por ahí.
    Si por ese punto cardinal no se puede ir a ninguna sala se le asigna el valor -1
    
-   Las propiedas del objeto son las del pdf y en los enemigos se añade 
-   la propiedad 'type' según el tipo de enemigo: tierra, aire, agua dulce o agua salada.
+   Las propiedas del objeto son las del pdf. A player (Manuelita) se le añaden
+   las propiedades booleandas: umbrella y scarf. 
+   En los enemigos se añade la propiedad 'type' según el tipo de enemigo: tierra, aire, agua dulce o agua salada.
 
-   El mapa sigue el diseño de 9 salas creadas: plaza pehuajó, albergue de perros, 
-   laguna de sapos, estación de tren, cielo tormenta, barco pirata, mar de delfines, 
-   boutique de paris y gran pasarela.
+   El mapa sigue el diseño de las 9 salas creadas: plaza pehuajó, albergue de perros, laguna de sapos, 
+   estación de tren, cielo tormenta, barco pirata, mar de delfines, boutique de paris y gran pasarela.
+ 
+*/
 
-   En "img" de cada sala va solo el nombre del archivo de su fondo:
-   las imágenes están en assets/img/imagenes-fondo/ (la ruta la pone
-   navegacion.js en RUTA_FONDOS).
-   ============================================================= */
+// Ruta a la carpeta de las imagenes de fondo
+const RUTA_FONDO = 'assets/img/imagenes-fondo/';
+// Ruta a la carpeta de las imaǵenes de los enemigos
+const RUTA_ENEMIGOS = 'assets/img/enemigos/';
+
 
 // Objeto literal principal
 const defaultGameState = {
+
+
     /* Personaje princial: Manuelita
        Los valores de vida, fuerza, defensa, bonos, oro y pociones son
-       provisionales */
+       provisionales 
+    */
     
-    // Propiedad jugador, que a su vez e sun objeto literal
+    // Propiedad jugador, que a su vez es un objeto literal con 9 + 2 propiedades
     player: {
         name: 'Manuelita',
         health: 100,        // Salud
@@ -44,16 +49,17 @@ const defaultGameState = {
 
     },
 
-    // Propiedad mapa, que a su vez es un objeto literal
+    // Propiedad mapa, que a su vez es un objeto literal con otros 2 objetos literales (rooms y enemies) que poseen propiedades 
     map: {
         /* 9 salas: 
              - Zona libre (1 a 5): se puede ir y venir.
-             - Tramo lineal (6 a 9): aparece bloqueado hasta conseguir los requerimientos, una vez desbloqueado
+             - Tramo lineal (6 a 9): aparece bloqueado hasta conseguir los requisitos. Una vez desbloqueado
              ya no se puede volver a la zona libre, es decir, se gestiona la ida y vuelta dentro del tramo.
-           Cada salida guarda el id de la sala vecina, o -1 si no hay.
-           Las salas se buscan por su id (con find), no por su posición. */
+
+           Cada salida guarda el id de la sala vecina o -1 si no hay.
+           Las salas se buscan por su id. */
         
-        // Propiedad salas, que es un array de objetos literales de tipo room y cuenta son sus propiedades
+        // Propiedad rooms, que es un array de objetos literales de tipo room que tienen sus 10 propiedades
         rooms: [
             {
                 id: 1,
@@ -70,7 +76,7 @@ const defaultGameState = {
             {
                 id: 2,
                 name: 'Albergue de Perros',
-                description: 'Ladridos por todas partes 🐶. Los pitbulls del albergue tienen hambre... ten cuidado !!! ' + 'quizás se calmen si les das alfajores.',
+                description: 'Ladridos por todas partes.. 🐶 Los pitbulls del albergue tienen hambre... ten cuidado !!! ' + 'quizás se calmen si les das alfajores.',
                 monsterProb: 0.5,     // Ponemos siempre 0.5 para todas las salas, ya se gestionará en el futuro
                 isShop: false,        // NO es una tienda
                 north: -1,             // NO hay sala norte
@@ -107,7 +113,7 @@ const defaultGameState = {
                 id: 5,
                 name: 'Cielo de Tormenta',
                 description: 'Tras un arco de piedra, un acantilado sobre el mar embravecido y un globo atado a un poste...🎈' + 'Si Manuelita quiere coger ese globo' +
-                ' y poner rumbo a cumplir su sueño en París debe recolectar: un alfajor, una bufanda y un paraguas' + 'La tempestad es brava y sin esto Manuelita no sobrevivirá a su aventura ⛈️',
+                ' y poner rumbo a cumplir su sueño en París debe recolectar: un alfajor, una bufanda y un paraguas. La tempestad es brava y sin esto Manuelita no sobrevivirá a su aventura ⛈️',
                 monsterProb: 0,        // 0 mientras no se sube al globo (al subir: 0.5)
                 isShop: false,         // NO es una tienda
                 north: 1,              // Plaza de Pehuajó
@@ -146,7 +152,6 @@ const defaultGameState = {
                 description: 'Has llegado a PARÍS 🗼. Vestidos, sombreros y espejos dorados 🛍️ Aquí te han fichado como modelo... 👠' + 'y entre tantos papeles puede que haya algo escondido 📜',
                 monsterProb: 0,        // Sin monstruos
                 isShop: true,          // Vende pociones y se encuentra el contrato
-               
                 north: 9,              // Gran Pasarela
                 south: 7,              // Mar de los Delfines
                 east: -1,
@@ -155,10 +160,10 @@ const defaultGameState = {
             },
             {
                 id: 9,
+                name: 'Gran Pasarela',
+                description: 'Focos, flashes y un público enorme 📸. Al final de la pasarela..' + ' François te espera 💼',
                 monsterProb: 1,        // Siempre está el jefe
                 isShop: false,
-                name: 'Gran Pasarela',
-                description: 'Focos, flashes y un público enorme 📸. Al final de la pasarela..' + 'François te espera 💼',
                 north: -1,              // NO hay sala al norte
                 south: 8,              // Boutique de París
                 east: -1,              // NO hay sala al este
@@ -168,39 +173,45 @@ const defaultGameState = {
         ],
 
         // Enemigos, en el orden en que aparecen en el viaje. Sus valores de vida, fuerza y defensa son provisionales.
-        // Propiedad enemigos, que es un array de objetos literales de tipo enemy que tiene sus propiedades
+        // Propiedad enemigos, que es un array de objetos literales de tipo enemy que tienen sus propiedades 7 + 1
+        // El enunciado no lo pide expresamente, pero considero que es mejor asociarles un id a cada uno también. Más en mi caso que cada enemigo
+        // tiene sentido en una sala concreta no en cualquier
         enemies: [
             {
+                id: 1,
                 name: 'Pitbull',
                 type: 'tierra',
                 isBoss: false,
-                description: 'Ladra mucho, pero en el fondo solo tiene hambre. ' + 'Vive en el Albergue de Perros y se calma si le das un alfajor.',
+                description: 'Ladran mucho, pero en el fondo solo tienen hambre. ' + 'Viven en el Albergue de Perros y se calman si le das un alfajor.',
                 health: 30,
                 strength: 9,
                 defense: 3,
                 img: 'pitbull.png'
             },
             {
+                id: 2,
                 name: 'Sapo saltón',
                 type: 'agua-dulce',
                 isBoss: false,
-                description: 'No para de croar y dar saltos en la Laguna de Pehuajó. ' + 'Está sentado en la orilla encima del paraguas de viaje.',
+                description: 'No paran de croar y dar saltos en la Laguna de Pehuajó. ' + 'Se interponen entre tú y el objeto que hay en la orilla.',
                 health: 35,
                 strength: 10,
                 defense: 4,
                 img: 'sapo.png'
             },
             {
+                id:3,
                 name: 'Nubarrón gruñón',
                 type: 'aire',
                 isBoss: false,
-                description: 'Una nube negra con muy mal genio que lanza granizo y rayos ' + 'Aparece en el Cielo de Tormenta cuando subes al globo.',
+                description: 'Una nube negra con muy mal genio que lanza granizo y rayos ' + 'Aparece en Cielo Tormenta cuando subes al globo.',
                 health: 40,
                 strength: 12,
                 defense: 5,
                 img: 'nubarron.png'
             },
             {
+                id:4,
                 name: 'Rata pirata',
                 type: 'agua-salada',
                 isBoss: false,
@@ -211,6 +222,7 @@ const defaultGameState = {
                 img: 'rata.png'
             },
             {
+                id:5,
                 name: 'Pulpo enredón',
                 type: 'agua-salada',
                 isBoss: false,
@@ -221,6 +233,7 @@ const defaultGameState = {
                 img: 'pulpo.png'
             },
             {
+                id:6,
                 name: 'François',
                 type: 'tierra',
                 isBoss: true,          // El único jefe del juego
@@ -233,3 +246,135 @@ const defaultGameState = {
         ]
     }
 };
+
+// MOSTRAR DATOS 
+
+// Mostrar todos los datos de Manuelita sacados del default y player
+
+function showManuelita() {
+
+    // Variabled de impresión
+    let output = document.getElementById('manuelita');
+
+    // Accedemos al objeto player y lo guardamos
+    const player = defaultGameState.player;
+
+    // Creo el template de impresión usando directamente las propiedades
+    let template = `
+        <u>DATOS DEL HÉROE/PROTAGONISTA</u><br>
+        Nombre: ${player.name}<br>
+        Salud: ${player.health}<br>
+        Fuerza: ${player.strength}<br>
+        Fuerza Bonus: ${player.strengthBonus} <br>
+        Defensa: ${player.defense}<br>
+        Defensa Bonus: ${player.defenseBonus} <br>
+        Oro: ${player.gold} monedas<br>
+        Alfajores: ${player.potions}<br>
+        Paraguas: ${player.umbrella ? 'Sí' : 'No'}<br>
+        Bufanda: ${player.scarf ? 'Sí' : 'No'}
+    `;
+
+    // Metemos el template dentro del elemento del HTML
+    output.innerHTML = template;
+}
+
+// Creamos una función que devuelve un número aleatorio
+function random(min,max){
+        return Math.floor(Math.random() * (max-min+1))+min;
+    }
+
+// Creamos un diccionario clave-valor de las etiquetas de cada campo en español para las salas
+const etiquetas = {
+    id: 'Id',
+    name: 'Nombre',
+    description: 'Descripción',
+    monsterProb: 'Probabilidad de Enemigo',
+    isShop: '¿Es tienda?',
+    north: 'Norte',
+    south: 'Sur',
+    east: 'Este',
+    west: 'Oeste',
+    img: 'Nombre imagen'
+};
+
+
+// Mostrar aleatoriamente una sala, sacando las salas de default y rooms
+function showRoom(){
+
+    // Variable de impresión
+    let output=document.getElementById('sala-datos');
+
+    // Rooms es un array de objetos, al ser una array empieza en la posición 0.
+    // Es más cómodo acceder a las salas por la posición que por el id.
+    // Igual que antes creamos la constante rooms (salas).
+    const rooms = defaultGameState.map.rooms;
+
+    // En este caso rooms es un array. Podemos extraer como antes con room.name etc..
+    // O recorrer el objeto room e ir mostrándolo, vamos a hacer esta última opción que es más corta
+    
+    // Delimitamos la aleatoriedad por las posiciones del array de (0-8)
+    const room = rooms[random(0, rooms.length - 1)];
+
+    // Empezamos con el título
+    let template = '<u>DATOS DE LA SALA</u><br>';   
+
+    // Lo recorremos mostrando en cada vuelta el par clave-valor correspondiente
+    for (let clave in room) {
+        template += `${etiquetas[clave]}: ${room[clave]}<br>`;
+    }
+
+    // Imprimimos
+    output.innerHTML = template;
+
+    // Última parte, mostrar la imagen
+
+    // Buscamos la etiqueta <img> de la sala
+    let imagen = document.getElementById('sala-img');
+
+    // Le asignamos la ruta: carpeta de fondos + nombre del archivo de la sala elegida
+    // Para JS cada etiqueta HTML es un objeto así que podemos acceder a él con la sintaxis del punto
+    imagen.src = RUTA_FONDO + room.img;
+
+    // Texto alternativo con el nombre de la sala 
+    imagen.alt = room.name;
+}
+
+// Mostrar aleatoriamente un enemigo, sacando los enemigos de default y enemies
+function showEnemy() {
+
+    // Variable de impresión
+    let output = document.getElementById('enemigo-datos');
+
+    // Cogemos la lista de enemigos y elegimos uno al azar
+    const enemies = defaultGameState.map.enemies;
+    const enemy = enemies[random(0, enemies.length - 1)];
+
+    // Esta vez escribimos cada propiedad a mano sin usar un diccionario y sin recorrer el array enemy, 
+    // sino accediendo a las propiedades como en showManuelita()
+    let template = `
+        <u>DATOS DEL ENEMIGO</u><br>
+        Id: ${enemy.id}<br>
+        Nombre: ${enemy.name}<br>
+        Tipo: ${enemy.type}<br>
+        ¿Es jefe?: ${enemy.isBoss ? 'Sí' : 'No'}<br>
+        Descripción: ${enemy.description}<br>
+        Salud: ${enemy.health}<br>
+        Fuerza: ${enemy.strength}<br>
+        Defensa: ${enemy.defense}<br>
+        Nombre imagen: ${enemy.img}
+    `;
+
+    // Metemos el template en el HTML
+    output.innerHTML = template;
+
+    // Última parte, mostrar la imagen
+
+    // Buscamos la etiqueta <img> de la sala
+    let imagen = document.getElementById('enemigo-img');
+
+    // Le asignamos la ruta: carpeta de enemigos + nombre del archivo del enemigo elegido
+    imagen.src = RUTA_ENEMIGOS + enemy.img;
+
+    // Texto alternativo con el nombre de la sala 
+    imagen.alt = enemy.name;
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mostrar Datos</title>
+    <!-- CSS incrustado para que las imagenes no salgan demasiado grandes -->
+    <style>
+        /* Imagen de la sala: ancho máximo de 400px y altura proporcional */ 
+        #sala-img {
+            max-width: 400px;
+            height: auto;
+        }
+
+        /* Imagen del enemigo: más pequeña, también proporcional */
+        #enemigo-img {
+            max-width: 200px;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botones para mostrar datos -->
+     <button onclick="showManuelita()">Muestra protagonista</button>
+     <!-- Estos 2 métodos usan aleatoriedad -->
+     <button onclick="showRoom()">Muestra sala</button>
+     <button onclick="showEnemy()">Muestra enemigo</button>
+    
+    <!-- Estética -->
+    <br><br>
+
+    <!-- Divs de impresión de datos -->
+    <div id="manuelita"></div>
+
+    <!-- Estética -->
+    <br>
+    
+    <!-- div para imprirmir  los datos de la sala-->
+    <div id="sala">
+        <!-- Aquí va la información de la sala, añadimos este div para que .innerHTML no se cargue la imagen 
+         ya que sustituye todo-->
+         <div id="sala-datos"></div>
+         <br>
+         <!-- Aquí imprimimos la imagen correspondiente desde el JS-->
+        <img id="sala-img" src="" alt="">
+    </div>
+
+    <!-- Estética -->
+    <br>
+
+    <!-- div para imprimir los datos del enemigo -->
+    <div id="enemigo">
+        <!-- Información -->
+        <div id="enemigo-datos"></div>
+        <br>
+        <!-- Imagen, el src y el alt quedan vacíos para ser rellenados desde el JS-->
+        <img id="enemigo-img" src="" alt="">
+ 
+    </div>
+    
+    <!-- Enlazamos con gameState.js -->
+    <script src="./js/gameState.js"></script>
+
+</body>
+</html>
